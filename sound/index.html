@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="app-build" content="2026.12.02-1">
+<meta name="theme-color" content="#08090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AM SOUND">
+<title>AM SOUND</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Readex+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--void:#08090c;--panel:#111318;--panel2:#171a21;--panel3:#1f232c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#eef0f4;--dim:#9aa1ad;--faint:#5e6571;--ok:#3ccf82;--warn:#f2b03d;--bad:#f2596a;--acc:#ec1c32;--acc-soft:rgba(236,28,50,.13);--r:16px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--void);color:var(--ink);font:500 15px/1.6 "Readex Pro",system-ui,sans-serif;min-height:100dvh}
+body{background:radial-gradient(900px 420px at 50% -120px,rgba(236,28,50,.13),transparent 70%),var(--void);touch-action:manipulation;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+input{font:inherit;color:inherit}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.hide{display:none!important}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* login */
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.lg{width:min(380px,100%);text-align:center}
+.mark{font:800 34px/1 Alexandria;letter-spacing:1px;direction:ltr}.mark em{font-style:normal;color:var(--acc)}
+.lg p{color:var(--dim);margin:10px 0 26px;font-size:14px}
+.core{width:96px;height:96px;margin:0 auto 22px;position:relative;display:grid;place-items:center}
+.core::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(236,28,50,.45);animation:spin 16s linear infinite}
+.core::after{content:"";position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle,rgba(236,28,50,.28),transparent 70%);animation:pulse 2.4s ease-in-out infinite}
+.core svg{width:44px;height:44px;position:relative;z-index:1}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.45;transform:scale(.9)}}
+.fld{width:100%;height:52px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);padding:0 16px;font-size:16px;text-align:center;letter-spacing:3px;outline:none}
+.fld:focus{border-color:var(--acc)}
+.fld.err{border-color:var(--bad);animation:shake .35s}@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.btn{height:50px;border-radius:13px;padding:0 20px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.97)}
+.pri{background:var(--acc);color:#fff}.pri:disabled{opacity:.5}
+.ghost{background:var(--panel2);border:1px solid var(--line2)}
+.lg .btn{width:100%;margin-top:12px}
+.msg{min-height:22px;margin-top:12px;font-size:13px;color:var(--dim)}
+.credit{color:var(--faint);font-size:12px;text-align:center;margin-top:26px}.credit b{color:var(--dim)}
+/* app */
+#app{max-width:640px;margin:0 auto;padding:calc(14px + var(--sat)) 16px calc(150px + var(--sab))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.top .mark{font-size:22px}
+.pc{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px}
+.pc i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.pc.on i{background:var(--ok);box-shadow:0 0 0 4px rgba(60,207,130,.15)}.pc.on{color:var(--ink)}
+.pc.busy i{background:var(--warn);box-shadow:0 0 0 4px rgba(242,176,61,.15);animation:pulse 1.4s infinite}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);position:relative}
+.card.br::before,.card.br::after{content:"";position:absolute;width:12px;height:12px;border:1.5px solid var(--acc);opacity:.55;pointer-events:none}
+.card.br::before{top:-1px;right:-1px;border-left:0;border-bottom:0;border-top-right-radius:var(--r)}
+.card.br::after{bottom:-1px;left:-1px;border-right:0;border-top:0;border-bottom-left-radius:var(--r)}
+.eye{font:700 11px "JetBrains Mono",monospace;letter-spacing:2px;color:var(--acc);direction:ltr;text-align:right;margin-bottom:6px}
+.add{padding:16px}
+.add h1{font:800 21px/1.35 Alexandria;margin-bottom:12px}
+.row{display:flex;gap:8px}
+.url{flex:1;min-width:0;height:50px;border-radius:13px;border:1px solid var(--line2);background:var(--panel2);padding:0 14px;font-size:15px;direction:ltr;text-align:left;outline:none}
+.url:focus{border-color:var(--acc)}
+.add .go{width:100%;margin-top:10px}
+.hint{font-size:12.5px;color:var(--faint);margin-top:10px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 10px}
+.sec h2{font:700 17px Alexandria}.sec small{color:var(--faint);font-size:12.5px}
+.jobs{display:flex;flex-direction:column;gap:8px}
+.job{display:flex;gap:12px;align-items:center;padding:10px}
+.th{width:64px;height:48px;border-radius:10px;background:var(--panel3) center/cover no-repeat;flex:none;position:relative;overflow:hidden}
+.jx{flex:1;min-width:0}
+.jx b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jx small{display:block;font-size:12px;color:var(--dim)}
+.bar{height:4px;border-radius:2px;background:var(--panel3);margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:2px;transition:width .4s}
+.job.err small{color:var(--bad)}.job.done small{color:var(--ok)}
+.tb{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);flex:none}
+.tb.n{background:var(--panel2);color:var(--dim)}
+.srch{height:42px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;outline:none;margin-bottom:8px}
+.lib{display:flex;flex-direction:column}
+.tr{display:flex;gap:12px;align-items:center;padding:9px 6px;border-radius:12px;transition:background .15s}
+.tr:active{background:var(--panel2)}
+.tr.on{background:var(--panel)}
+.tr.on .jx b{color:var(--acc)}
+.tr .th{width:52px;height:52px}
+.eq{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:14px}
+.tr.on .eq{display:flex}.eq i{width:4px;height:8px;background:var(--acc);border-radius:2px}
+.tr.on.play .eq i{animation:eq 1s ease-in-out infinite}.eq i:nth-child(2){animation-delay:-.35s!important}.eq i:nth-child(3){animation-delay:-.7s!important}
+@keyframes eq{50%{height:22px}}
+.empty{color:var(--faint);text-align:center;padding:28px 10px;font-size:14px}
+/* player */
+.pl{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 10px calc(10px + var(--sab));pointer-events:none}
+.plc{max-width:640px;margin:0 auto;pointer-events:auto;background:rgba(23,26,33,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:20px;padding:12px 14px 10px;box-shadow:0 20px 50px -20px rgba(0,0,0,.8)}
+.plt{display:flex;align-items:center;gap:12px}
+.plt .th{width:46px;height:46px}
+.pctl{display:flex;align-items:center;gap:2px}
+.pctl button{width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
+.pctl .pp{width:48px;height:48px;border-radius:50%;background:var(--ink);color:#000}
+.pctl .pp .ic{width:22px;height:22px}
+.seek{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11.5px;color:var(--dim)}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:linear-gradient(to left,var(--acc) var(--p,0%),var(--panel3) var(--p,0%));direction:rtl;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}
+/* sheet + toast */
+.sh{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.shc{width:min(520px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:22px 22px 0 0;padding:10px 16px calc(16px + var(--sab))}
+.shc::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 14px}
+.shc h3{font:700 15px Alexandria;margin-bottom:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shc .btn{width:100%;margin-top:8px;justify-content:flex-start}
+.shc .del{color:var(--bad)}
+#toast{position:fixed;top:calc(12px + var(--sat));left:50%;transform:translate(-50%,-140%);z-index:50;background:var(--panel2);border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-size:14px;transition:transform .3s;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}#toast.bad{border-color:var(--bad)}#toast.ok{border-color:var(--ok)}
+.in{animation:in .6s cubic-bezier(.2,.7,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media(hover:hover){.tr:hover{background:var(--panel)}.btn.pri:hover{background:#ff2a40}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-logo" viewBox="0 0 48 48"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="none" stroke="#ec1c32" stroke-width="2.6"/><path d="M15 22v4M19.5 18v12M24 14v20M28.5 18v12M33 22v4" stroke="#eef0f4" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M17 6v12M6 6l9 6-9 6z" fill="currentColor"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 6v12M18 6l-9 6 9 6z" fill="currentColor"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-paste" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h4"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5"/></symbol>
+</defs></svg>
+
+<div id="login" class="hide"><form class="lg in" id="lgF" autocomplete="off">
+  <div class="core"><svg><use href="#i-logo"/></svg></div>
+  <div class="mark">AM<em>SOUND</em></div>
+  <p>حوّل أي فيديو يوتيوب لصوت تسمعه بأي وكت</p>
+  <input class="fld" id="pw" type="password" placeholder="الرمز" autocomplete="current-password">
+  <button class="btn pri" id="lgB">دخول</button>
+  <div class="msg" id="lgM"></div>
+  <div class="credit">تصميم وبرمجة <b>علي مالك</b></div>
+</form></div>
+
+<div id="app" class="hide">
+  <div class="top in"><div class="mark">AM<em>SOUND</em></div><div class="pc" id="pc"><i></i><span>الحاسبة…</span></div></div>
+  <div class="card br add in">
+    <div class="eye">01 · NEW ── YOUTUBE</div>
+    <h1>الصق رابط اليوتيوب</h1>
+    <div class="row"><input class="url" id="url" type="url" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" id="paste" title="لصق"><svg class="ic"><use href="#i-paste"/></svg></button></div>
+    <button class="btn pri go" id="goB"><svg class="ic"><use href="#i-down"/></svg>حوّله لصوت</button>
+    <div class="hint" id="hint">الحاسبة تنزّل الصوت وتدزه هنا، وتلگاه بمكتبتك حتى بدون نت.</div>
+  </div>
+  <div id="jobsW"><div class="sec"><h2>دا يتحضّر</h2><small id="jobsN"></small></div><div class="jobs" id="jobs"></div></div>
+  <div class="sec"><h2>مكتبتي</h2><small class="num" id="libN"></small></div>
+  <input class="srch" id="q" placeholder="دوّر بالمكتبة">
+  <div class="lib" id="lib"></div>
+  <div class="credit">تصميم وبرمجة <b>علي مالك</b></div>
+</div>
+
+<div class="pl hide" id="pl"><div class="plc">
+  <div class="plt"><div class="th" id="plTh"></div><div class="jx"><b id="plT"></b><small id="plB"></small></div>
+  <div class="pctl"><button id="prv" aria-label="السابق"><svg class="ic"><use href="#i-next"/></svg></button><button class="pp" id="pp" aria-label="تشغيل"><svg class="ic"><use href="#i-play"/></svg></button><button id="nxt" aria-label="التالي"><svg class="ic"><use href="#i-prev"/></svg></button></div></div>
+  <div class="seek"><span class="num" id="cur">0:00</span><input type="range" id="sk" min="0" max="1000" value="0"><span class="num" id="tot">0:00</span></div>
+</div></div>
+<audio id="au" preload="metadata" playsinline></audio>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+'use strict';
+const FB = { apiKey: 'AIzaSyDoM-SR2d6g4BRAVWwidTZBcPdQgHljyYg', authDomain: 'amgold-54ec6.firebaseapp.com', projectId: 'amgold-54ec6', storageBucket: 'amgold-54ec6.firebasestorage.app', messagingSenderId: '272593977654', appId: '1:272593977654:web:0db60a8bcd209b73bfb397' };
+const ADMIN = 'aligold@amnet.com';
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const vid = u => { const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/); return m ? m[1] : null; };
+const thumb = id => id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : '';
+const tm = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+let toastT; function toast(m, k = '') { const t = $('#toast'); t.textContent = m; t.className = 'show ' + k; clearTimeout(toastT); toastT = setTimeout(() => t.className = k, 2600); }
+const DEMO = !window.firebase;
+
+/* ===== المكتبة: الصوتيات تنحفظ بالموبايل نفسه (IndexedDB) حتى تشتغل بدون نت ===== */
+const IDB = { db: null,
+  open() { return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => { const r = indexedDB.open('amsound', 1); r.onupgradeneeded = () => r.result.createObjectStore('t', { keyPath: 'id' }); r.onsuccess = () => res(this.db = r.result); r.onerror = () => rej(r.error); }); },
+  async all() { const d = await this.open(); return new Promise(res => { const q = d.transaction('t').objectStore('t').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); },
+  async put(x) { const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction('t', 'readwrite'); t.objectStore('t').put(x); t.oncomplete = res; t.onerror = () => rej(t.error); }); },
+  async del(id) { const d = await this.open(); return new Promise(res => { const t = d.transaction('t', 'readwrite'); t.objectStore('t').delete(id); t.oncomplete = res; }); } };
+let LIB = [], JOBS = [], CUR = null, GW = null;
+async function loadLib() { LIB = (await IDB.all()).sort((a, b) => b.at - a.at); renderLib(); }
+function renderLib() {
+  const q = $('#q').value.trim().toLowerCase(), L = LIB.filter(t => !q || (t.title + ' ' + (t.by || '')).toLowerCase().includes(q));
+  $('#libN').textContent = LIB.length ? LIB.length : '';
+  $('#lib').innerHTML = L.length ? L.map(t => `<div class="tr ${CUR && CUR.id === t.id ? 'on' : ''} ${CUR && CUR.id === t.id && !$('#au').paused ? 'play' : ''}" data-t="${t.id}"><div class="th" style="background-image:url('${thumb(t.vid)}')"><div class="eq"><i></i><i></i><i></i></div></div><div class="jx"><b>${esc(t.title)}</b><small>${esc(t.by || '')}${t.by ? ' · ' : ''}<span class="num">${tm(t.dur)}</span></small></div><button class="tb n" data-more="${t.id}" aria-label="خيارات"><svg class="ic"><use href="#i-more"/></svg></button></div>`).join('')
+    : `<div class="empty">${LIB.length ? 'ماكو نتيجة' : 'لحد الآن ماكو صوتيات. الصق رابط فوك وابدي.'}</div>`;
+}
+/* ===== الشغلات (من الحاسبة) ===== */
+function renderJobs() {
+  const J = JOBS.filter(j => j.st !== 'got'); $('#jobsW').classList.toggle('hide', !J.length); $('#jobsN').textContent = J.length ? J.length : '';
+  $('#jobs').innerHTML = J.map(j => { const st = j.st === 'new' ? (GW && GW.on ? 'بالدور، الحاسبة راح تبديه' : 'ينتظر الحاسبة تشتغل') : j.st === 'work' ? (j.msg || 'دا يشتغل') : j.st === 'done' ? (j.dl ? 'دا ينزل للموبايل…' : 'جاهز') : j.msg || 'صار خلل';
+    return `<div class="card job ${j.st}"><div class="th" style="background-image:url('${thumb(vid(j.url))}')"></div><div class="jx"><b>${esc(j.title || j.url)}</b><small>${esc(st)}</small>${j.st === 'work' || j.dl ? `<div class="bar"><i style="width:${j.dl ? j.dl : j.pr || 3}%"></i></div>` : ''}</div>${j.st === 'err' ? `<button class="tb" data-retry="${j.id}" aria-label="إعادة"><svg class="ic"><use href="#i-retry"/></svg></button>` : ''}<button class="tb n" data-cancel="${j.id}" aria-label="إلغاء"><svg class="ic"><use href="#i-x"/></svg></button></div>`; }).join('');
+}
+function renderGW() { const p = $('#pc'), on = GW && GW.on; p.className = 'pc' + (on ? ' on' : '') + (on && GW.busy ? ' busy' : ''); p.querySelector('span').textContent = on ? (GW.busy ? 'الحاسبة تشتغل' : 'الحاسبة شغّالة') : 'الحاسبة مطفية'; renderJobs(); }
+
+/* ===== الخلفية: Firebase (أو تجربة محلية إذا ماكو) ===== */
+let API;
+if (!DEMO) {
+  const app = firebase.initializeApp(FB), auth = app.auth(), db = app.firestore(); const C = db.collection('snd');
+  API = {
+    auth, login: pw => auth.signInWithEmailAndPassword(ADMIN, pw),
+    add: url => C.add({ url, st: 'new', at: Date.now() }),
+    retry: id => C.doc(id).update({ st: 'new', pr: 0, msg: '' }),
+    cancel: async id => { const s = await C.doc(id).collection('c').get(); await Promise.all(s.docs.map(d => d.ref.delete())); await C.doc(id).delete(); },
+    watch(cb, gw) { return C.onSnapshot(s => { const J = []; s.docs.forEach(d => { if (d.id === '_gw') gw(d.data()); else J.push(Object.assign({ id: d.id }, d.data())); }); cb(J.sort((a, b) => b.at - a.at)); }, e => toast('ما گدرنا نوصل للبيانات: ' + (e.code || ''), 'bad')); },
+    async fetch(j, prog) { const parts = []; for (let i = 0; i < j.n; i++) { const d = await C.doc(j.id).collection('c').doc(String(i)).get(); parts.push(d.data().d); prog(Math.round((i + 1) / j.n * 100)); } return parts.join(''); }
+  };
+} else {
+  // تجربة بدون Firebase: شغلات وهمية وصوت مولّد، حتى نجرب الواجهة
+  const L = []; let cbJ = () => { }, cbG = () => { };
+  const wav = sec => { const sr = 8000, n = sr * sec, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.sin(i / sr * 2 * Math.PI * (330 + 110 * Math.sin(i / sr))) * 6000, true); let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
+  const push = () => cbJ(L.slice());
+  API = { auth: { onAuthStateChanged: f => setTimeout(() => f(sessionStorage.demoIn ? { email: ADMIN } : null)) }, login: async pw => { if (pw !== '1234') throw { code: 'auth/wrong-password' }; sessionStorage.demoIn = 1; },
+    add: async url => { const j = { id: 'j' + Date.now(), url, st: 'new', at: Date.now() }; L.unshift(j); push(); setTimeout(() => { j.st = 'work'; j.msg = 'دا ينزّل الصوت'; j.title = 'مقطع تجريبي ' + L.length; j.by = 'قناة تجريبية'; j.dur = 6; let p = 0; const iv = setInterval(() => { p += 20; j.pr = p; push(); if (p >= 100) { clearInterval(iv); j.st = 'done'; j.n = 1; j.mime = 'audio/wav'; j.ext = 'wav'; push(); } }, 300); }, 600); },
+    retry: async id => { }, cancel: async id => { const i = L.findIndex(x => x.id === id); if (i >= 0) L.splice(i, 1); push(); },
+    watch(cb, gw) { cbJ = cb; cbG = gw; gw({ at: Date.now(), busy: false }); push(); },
+    fetch: async (j, prog) => { prog(100); return wav(6); } };
+}
+const busyDL = new Set();
+async function onJobs(J) {
+  JOBS = J; renderJobs();
+  for (const j of J) if (j.st === 'done' && !busyDL.has(j.id)) { busyDL.add(j.id); grab(j).finally(() => busyDL.delete(j.id)); }
+}
+async function grab(j) {
+  try { j.dl = 1; renderJobs(); const b64 = await API.fetch(j, p => { j.dl = Math.max(1, p); renderJobs(); });
+    const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const blob = new Blob([u], { type: j.mime || 'audio/mp4' }), id = vid(j.url) || j.id;
+    await IDB.put({ id, vid: vid(j.url), title: j.title || 'صوت', by: j.by || '', dur: j.dur || 0, mime: j.mime || 'audio/mp4', ext: j.ext || 'm4a', blob, at: Date.now(), url: j.url });
+    await API.cancel(j.id); await loadLib(); toast('صار بمكتبتك: ' + (j.title || ''), 'ok');
+  } catch (e) { j.dl = 0; renderJobs(); toast('ما نزل للموبايل، يرجع يحاول', 'bad'); }
+}
+function gwTick(d) { GW = { at: d.at, busy: d.busy, on: Date.now() - (d.at || 0) < 60000 }; renderGW(); }
+let lastGW = null; setInterval(() => { if (lastGW) gwTick(lastGW); }, 10000);
+
+/* ===== الدخول ===== */
+API.auth.onAuthStateChanged(u => { if (u && u.email === ADMIN) start(); else { $('#login').classList.remove('hide'); setTimeout(() => $('#pw').focus(), 200); } });
+$('#lgF').onsubmit = async e => { e.preventDefault(); const pw = $('#pw').value.trim(); if (!pw) return; $('#lgB').disabled = true; $('#lgM').textContent = 'لحظة…';
+  try { await API.login(pw); if (DEMO) start(); } catch (x) { $('#lgB').disabled = false; $('#lgM').textContent = x.code === 'auth/network-request-failed' ? 'ماكو انترنت' : 'الرمز غلط'; $('#lgM').style.color = 'var(--bad)'; const i = $('#pw'); i.classList.remove('err'); void i.offsetWidth; i.classList.add('err'); } };
+let started = false;
+function start() { if (started) return; started = true; $('#login').classList.add('hide'); $('#app').classList.remove('hide'); loadLib(); API.watch(onJobs, d => { lastGW = d; gwTick(d); }); }
+
+/* ===== إضافة رابط ===== */
+async function addURL() { const u = $('#url').value.trim(); if (!vid(u)) { toast('هذا مو رابط يوتيوب', 'bad'); $('#url').focus(); return; }
+  if (LIB.some(t => t.vid === vid(u))) { toast('هذا موجود بمكتبتك'); return; } if (JOBS.some(j => vid(j.url) === vid(u))) { toast('هذا دا يتحضّر'); return; }
+  $('#goB').disabled = true; try { await API.add(u); $('#url').value = ''; toast(GW && GW.on ? 'انضاف، الحاسبة تبدي بي' : 'انضاف، يبدي أول ما تشتغل الحاسبة', 'ok'); } catch (e) { toast('ما انضاف، جرّب مرة ثانية', 'bad'); } $('#goB').disabled = false; }
+$('#goB').onclick = addURL; $('#url').onkeydown = e => { if (e.key === 'Enter') addURL(); };
+$('#paste').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $('#url').value = t.trim(); if (vid(t)) addURL(); } } catch (e) { toast('اضغط مطوّل على الخانة واختار لصق'); $('#url').focus(); } };
+// إذا انفتح التطبيق برابط (مشاركة من أندرويد)
+const sh = new URLSearchParams(location.search), shU = sh.get('url') || sh.get('text'); if (shU && vid(shU)) { $('#url').value = (shU.match(/https?:\/\/\S+/) || [shU])[0]; history.replaceState(null, '', location.pathname); }
+
+/* ===== المشغّل ===== */
+const au = $('#au'); let objURL = null;
+function play(t) { if (!t) return; CUR = t; if (objURL) URL.revokeObjectURL(objURL); objURL = URL.createObjectURL(t.blob); au.src = objURL; au.play().catch(() => { });
+  $('#pl').classList.remove('hide'); $('#plT').textContent = t.title; $('#plB').textContent = t.by || ''; $('#plTh').style.backgroundImage = `url('${thumb(t.vid)}')`;
+  if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.by || 'AM SOUND', artwork: t.vid ? [{ src: `https://i.ytimg.com/vi/${t.vid}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg' }] : [] }); }
+  renderLib(); }
+const idx = () => LIB.findIndex(x => CUR && x.id === CUR.id);
+const step = d => { if (!LIB.length) return; const i = idx(); play(LIB[(i + d + LIB.length) % LIB.length]); };
+$('#pp').onclick = () => au.paused ? au.play() : au.pause(); $('#nxt').onclick = () => step(1); $('#prv').onclick = () => au.currentTime > 3 ? (au.currentTime = 0) : step(-1);
+const syncPP = () => { $('#pp use').setAttribute('href', au.paused ? '#i-play' : '#i-pause'); renderLib(); };
+au.onplay = syncPP; au.onpause = syncPP; au.onended = () => step(1);
+au.ontimeupdate = () => { if (sk.dragging) return; const p = au.duration ? au.currentTime / au.duration : 0; sk.value = p * 1000; sk.style.setProperty('--p', p * 100 + '%'); $('#cur').textContent = tm(au.currentTime); $('#tot').textContent = tm(au.duration || (CUR && CUR.dur)); };
+const sk = $('#sk'); sk.oninput = () => { sk.dragging = true; sk.style.setProperty('--p', sk.value / 10 + '%'); $('#cur').textContent = tm(sk.value / 1000 * (au.duration || 0)); };
+sk.onchange = () => { if (au.duration) au.currentTime = sk.value / 1000 * au.duration; sk.dragging = false; };
+if ('mediaSession' in navigator) { const ms = navigator.mediaSession; ms.setActionHandler('play', () => au.play()); ms.setActionHandler('pause', () => au.pause()); ms.setActionHandler('nexttrack', () => step(1)); ms.setActionHandler('previoustrack', () => step(-1)); try { ms.setActionHandler('seekto', e => { au.currentTime = e.seekTime; }); } catch (e) { } }
+
+/* ===== كبسات المكتبة والشغلات ===== */
+document.addEventListener('click', async e => {
+  const m = e.target.closest('[data-more]'); if (m) { e.stopPropagation(); return more(LIB.find(x => x.id === m.dataset.more)); }
+  const r = e.target.closest('[data-retry]'); if (r) { API.retry(r.dataset.retry); return; }
+  const c = e.target.closest('[data-cancel]'); if (c) { API.cancel(c.dataset.cancel); return; }
+  const t = e.target.closest('[data-t]'); if (t) { const x = LIB.find(y => y.id === t.dataset.t); if (CUR && x && CUR.id === x.id) { au.paused ? au.play() : au.pause(); } else play(x); return; }
+  if (e.target.classList.contains('sh')) e.target.remove();
+});
+$('#q').oninput = renderLib;
+const fname = t => (t.title || 'audio').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80).trim() + '.' + (t.ext || 'm4a');
+function more(t) { if (!t) return; const d = document.createElement('div'); d.className = 'sh';
+  d.innerHTML = `<div class="shc"><h3>${esc(t.title)}</h3><button class="btn ghost" data-a="share"><svg class="ic"><use href="#i-share"/></svg>احفظه بالملفات أو دزه</button><button class="btn ghost" data-a="dl"><svg class="ic"><use href="#i-down"/></svg>نزّله كملف</button><button class="btn ghost del" data-a="del"><svg class="ic"><use href="#i-trash"/></svg>احذفه من المكتبة</button></div>`;
+  d.onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; d.remove();
+    if (a === 'share') { const f = new File([t.blob], fname(t), { type: t.mime }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: t.title }); } catch (x) { } } else a2dl(t); }
+    if (a === 'dl') a2dl(t);
+    if (a === 'del') { if (CUR && CUR.id === t.id) { au.pause(); $('#pl').classList.add('hide'); CUR = null; } await IDB.del(t.id); await loadLib(); toast('انحذف'); } };
+  document.body.appendChild(d); }
+function a2dl(t) { const u = URL.createObjectURL(t.blob), a = document.createElement('a'); a.href = u; a.download = fname(t); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+
+/* ===== PWA + التحديث التلقائي ===== */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+const BUILD = document.querySelector('meta[name=app-build]').content;
+async function chkUpd() { try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }), s = await r.text(), m = s.match(/name="app-build" content="([^"]+)"/); if (m && m[1] !== BUILD && au.paused) location.reload(); } catch (e) { } }
+setInterval(chkUpd, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) chkUpd(); });
+</script>
+</body>
+</html>
