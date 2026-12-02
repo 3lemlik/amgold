@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-8">
+<meta name="app-build" content="2026.12.02-9">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1264,8 +1264,14 @@ API.auth.onAuthStateChanged(u => { if (u && u.email === ADMIN) start(); else { $
 $('#lgF').onsubmit = async e => { e.preventDefault(); const pw = $('#pw').value.trim(); if (!pw) return; $('#lgB').disabled = true; $('#lgM').textContent = 'لحظة…';
   try { await API.login(pw); if (DEMO) start(); } catch (x) { $('#lgB').disabled = false; $('#lgM').textContent = x.code === 'auth/network-request-failed' ? 'ماكو انترنت' : 'الرمز غلط'; $('#lgM').style.color = 'var(--bad)'; const i = $('#pw'); i.classList.remove('err'); void i.offsetWidth; i.classList.add('err'); } };
 let started = false;
+// إذا صار خلل نطلّعه بالشاشة حتى نعرف شنو بالضبط
+const ERRS = [];
+function showErr(w, e) { const m = `${w}: ${(e && e.message) || e}${e && e.stack ? ' | ' + String(e.stack).split('\n').slice(0, 3).join(' | ') : ''}`; ERRS.push(m); console.error(m); let b = document.getElementById('errBox'); if (!b) { b = document.createElement('div'); b.id = 'errBox'; b.style.cssText = 'margin:12px 0;padding:12px;border-radius:12px;border:1px solid var(--bad);background:rgba(242,89,106,.1);color:var(--bad);font:12px/1.6 monospace;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text'; const app = document.getElementById('app'); app.insertBefore(b, app.children[1]); } b.textContent = 'صوّر هذا ودزه:\n' + ERRS.join('\n'); }
+function safe(w, f) { try { const r = f(); if (r && r.catch) r.catch(e => showErr(w, e)); } catch (e) { showErr(w, e); } }
+window.addEventListener('error', e => showErr('err', e.error || e.message));
+window.addEventListener('unhandledrejection', e => showErr('promise', e.reason));
 async function start() { if (started) return; started = true; $('#login').classList.add('hide'); $('#app').classList.remove('hide'); $('#nav').classList.remove('hide');
-  try { renderDash(); } catch (e) { } API.watch(onJobs); hubStart(); try { await loadLib(); restoreLast(); } catch (e) { toast('ما گدرت أفتح المكتبة، سد التطبيق وافتحه من جديد', 'bad'); } renderDash();
+  safe('dash', renderDash); safe('watch', () => API.watch(onJobs)); safe('hub', hubStart); try { await loadLib(); } catch (e) { showErr('lib', e); } safe('restore', restoreLast); safe('dash2', renderDash);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); }
 
 /* ===== PWA + التحديث التلقائي ===== */
