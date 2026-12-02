@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-7">
+<meta name="app-build" content="2026.12.02-8">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -203,8 +203,8 @@ input{font:inherit;color:inherit}
 .pick.on .ck{background:var(--acc);border-color:var(--acc)}.pick.on .ck .ic{opacity:1}
 .inp{width:100%;height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);padding:0 14px;outline:none;font-size:15px}
 .inp:focus{border-color:var(--acc)}
-#toast{position:fixed;top:calc(12px + var(--sat));left:50%;transform:translate(-50%,-160%);z-index:60;background:var(--panel2);border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-size:14px;transition:transform .3s;max-width:90vw;text-align:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.8)}
-#toast.show{transform:translate(-50%,0)}#toast.bad{border-color:var(--bad)}#toast.ok{border-color:var(--ok)}
+#toast{position:fixed;top:calc(12px + var(--sat));left:50%;transform:translate(-50%,calc(-100% - 20px - var(--sat)));opacity:0;visibility:hidden;z-index:60;background:var(--panel2);border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-size:14px;transition:transform .3s,opacity .3s,visibility 0s .3s;max-width:90vw;text-align:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.8)}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s,opacity .2s,visibility 0s}#toast:empty{display:none}#toast.bad{border-color:var(--bad)}#toast.ok{border-color:var(--ok)}
 #addSh{position:fixed;inset:0;z-index:42;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 #addSh .shc{padding:10px 16px calc(18px + var(--sab))}
 #addSh .row .btn{width:auto;margin:0;flex:none;justify-content:center}#addSh .go{justify-content:center;margin-top:10px}
@@ -697,11 +697,16 @@ function sfx(k) { if (!S.sfx) return; try { AC = AC || new (window.AudioContext 
   N.forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.08, at + .008); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g).connect(AC.destination); o.start(at); o.stop(at + d + .02); at += d * .8; }); } catch (e) { } }
 
 /* ===== المكتبة: الصوتيات تنحفظ بالموبايل نفسه (IndexedDB) حتى تشتغل بدون نت ===== */
-const IDB = { db: null,
-  open() { return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => { const r = indexedDB.open('amsound', 2); r.onupgradeneeded = () => { const d = r.result; ['t', 'v', 'f'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); }; r.onsuccess = () => res(this.db = r.result); r.onerror = () => rej(r.error); }); },
-  async all(st = 't') { const d = await this.open(); return new Promise(res => { const q = d.transaction(st).objectStore(st).getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); },
-  async put(x, st = 't') { const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction(st, 'readwrite'); t.objectStore(st).put(x); t.oncomplete = res; t.onerror = () => rej(t.error); }); },
-  async del(id, st = 't') { const d = await this.open(); return new Promise(res => { const t = d.transaction(st, 'readwrite'); t.objectStore(st).delete(id); t.oncomplete = res; }); } };
+const IDB = { dbs: {}, ps: {},
+  // الأغاني بقاعدة amsound (بدون ما نرفع نسختها حتى ما تنقفل إذا نسخة قديمة مفتوحة)، والتسجيلات والملفات بقاعدة amhub منفصلة
+  openRaw(name, ver, mk) { return new Promise((res, rej) => { const r = ver ? indexedDB.open(name, ver) : indexedDB.open(name); r.onupgradeneeded = () => mk && mk(r.result); r.onsuccess = () => { const d = r.result; d.onversionchange = () => { try { d.close(); } catch (e) { } delete this.dbs[name]; delete this.ps[name]; }; res(d); }; r.onerror = () => rej(r.error); r.onblocked = () => toast('سد نسخ التطبيق الثانية المفتوحة (سفاري) وارجع افتحه', 'bad'); }); },
+  open(st = 't') { const name = st === 't' ? 'amsound' : 'amhub'; if (this.dbs[name]) return Promise.resolve(this.dbs[name]); if (this.ps[name]) return this.ps[name];
+    return this.ps[name] = (async () => { const need = st === 't' ? ['t'] : ['v', 'f'], mk = d => need.forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); });
+      let d = await this.openRaw(name, 0, mk); if (need.some(n => !d.objectStoreNames.contains(n))) { const v = d.version + 1; d.close(); d = await this.openRaw(name, v, mk); }
+      return this.dbs[name] = d; })().catch(e => { delete this.ps[name]; throw e; }); },
+  async all(st = 't') { const d = await this.open(st); return new Promise(res => { const q = d.transaction(st).objectStore(st).getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); },
+  async put(x, st = 't') { const d = await this.open(st); return new Promise((res, rej) => { const t = d.transaction(st, 'readwrite'); t.objectStore(st).put(x); t.oncomplete = res; t.onerror = () => rej(t.error); }); },
+  async del(id, st = 't') { const d = await this.open(st); return new Promise(res => { const t = d.transaction(st, 'readwrite'); t.objectStore(st).delete(id); t.oncomplete = res; }); } };
 let LIB = [], JOBS = [], PCJOBS = [], CUR = null, GW = null, GWD = null;
 const byId = id => LIB.find(x => x.id === id);
 const parentOf = t => t && t.clip ? byId(t.clip.p) : t;
@@ -1260,7 +1265,7 @@ $('#lgF').onsubmit = async e => { e.preventDefault(); const pw = $('#pw').value.
   try { await API.login(pw); if (DEMO) start(); } catch (x) { $('#lgB').disabled = false; $('#lgM').textContent = x.code === 'auth/network-request-failed' ? 'ماكو انترنت' : 'الرمز غلط'; $('#lgM').style.color = 'var(--bad)'; const i = $('#pw'); i.classList.remove('err'); void i.offsetWidth; i.classList.add('err'); } };
 let started = false;
 async function start() { if (started) return; started = true; $('#login').classList.add('hide'); $('#app').classList.remove('hide'); $('#nav').classList.remove('hide');
-  await loadLib(); restoreLast(); API.watch(onJobs); renderDash(); hubStart();
+  try { renderDash(); } catch (e) { } API.watch(onJobs); hubStart(); try { await loadLib(); restoreLast(); } catch (e) { toast('ما گدرت أفتح المكتبة، سد التطبيق وافتحه من جديد', 'bad'); } renderDash();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); }
 
 /* ===== PWA + التحديث التلقائي ===== */
