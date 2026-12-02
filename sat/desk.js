@@ -3,8 +3,8 @@ let PG = 'dash', TF = { st: 'active', q: '', tech: '' };
 const isAdmin = () => ME && ME.role === 'admin';
 const NAV = () => [['dash', 'dash', 'لوحة المتابعة'], ['tickets', 'tk', 'التذاكر'], ['techs', 'users', 'الفنيون'], ['att', 'clock', 'الحضور والدوام'], ...(isAdmin() ? [['rep', 'rep', 'التقارير الشهرية'], ['set', 'gear', 'الإعدادات']] : [])];
 const TITLES = { dash: 'لوحة المتابعة', tickets: 'التذاكر', techs: 'الفنيون', att: 'الحضور والدوام', rep: 'التقارير الشهرية', set: 'الإعدادات' };
-function renderDesk() { const pend = DB.alerts.filter(a => a.status === 'pending').length, active = DB.tickets.filter(t => t.status !== 'closed').length;
-  $('#root').innerHTML = `<div id="desk"><aside class="side"><div class="brand">${logo()}<div><b>صدى الوطد</b><small>نظام إدارة الصيانة</small></div></div>
+function renderDesk() { $$('.drw-wrap').forEach(x => x.remove()); const pend = DB.alerts.filter(a => a.status === 'pending').length, active = DB.tickets.filter(t => t.status !== 'closed').length;
+  $('#root').innerHTML = `<div id="desk"><aside class="side"><div class="brand">${logo()}<div><b>صدى الوتد</b><small>نظام إدارة الصيانة</small></div></div>
    <nav class="nav">${NAV().map(([k, i, n]) => `<button data-pg="${k}" class="${PG === k ? 'on' : ''}">${ic(i)}<span>${n}</span>${k === 'tickets' && active ? `<span class="cnt num" style="background:var(--brand)">${active}</span>` : ''}${k === 'att' && pend ? `<span class="cnt num">${pend}</span>` : ''}</button>`).join('')}</nav>
    <div class="me"><span class="av">${esc(initials(ME.name))}</span><div class="jx"><b>${esc(ME.name)}</b><small>${ME.role === 'admin' ? 'مدير النظام' : 'موظف المكتب'}</small></div><button class="ib" data-act="theme" title="تبديل الوضع">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button><button class="ib" data-act="logout" title="تسجيل الخروج">${ic('out')}</button></div></aside>
    <div class="main"><header class="top"><button class="ib menu-b" data-act="menu">${ic('menu')}</button><div><h1>${TITLES[PG]}</h1><div class="crumb">${DAYS[new Date().getDay()]}، ${new Date().getDate()} ${MON[new Date().getMonth()]} ${new Date().getFullYear()}</div></div><span class="sp"></span>
@@ -23,14 +23,15 @@ function pDash(el) { const T = DB.tickets, today = dayKey(Date.now()), open = T.
   const pend = DB.alerts.filter(a => a.status === 'pending');
   const greet = new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
   el.innerHTML = `<div class="hero"><div><h2>${greet}، ${esc(ME.name.split(' ')[0])}</h2><p>${open.length + prog.length ? `لديك <b class="num">${open.length + prog.length}</b> تذكرة قيد المتابعة، و<b class="num">${res.length}</b> بانتظار تأكيد الإغلاق.` : 'لا توجد تذاكر مفتوحة حالياً.'}</p></div><span class="sp"></span><button class="btn" data-act="newt">${ic('plus')}فتح تذكرة</button></div>
-  <div class="kpis"><div class="card kpi k1"><div class="t">تذاكر مفتوحة${ic('tk')}</div><b class="num">${open.length}</b><small>${T.filter(t => t.status === 'open' && !t.techId).length} بدون فني مسند</small></div>
-   <div class="card kpi k2"><div class="t">قيد العمل${ic('clock')}</div><b class="num">${prog.length}</b><small>${res.length} بانتظار التأكيد</small></div>
-   <div class="card kpi k3"><div class="t">أُغلقت اليوم${ic('ck')}</div><b class="num">${closedToday}</b><small>${T.filter(t => t.closedAt && monthKey(t.closedAt) === mk).length} خلال هذا الشهر</small></div>
-   <div class="card kpi k4"><div class="t">فنيون في الدوام${ic('users')}</div><b class="num">${onDuty.length}<small style="font-size:15px"> / ${techs().length}</small></b><small>${onDuty.map(u => esc(u.name.split(' ')[0])).join('، ') || 'لا أحد حالياً'}</small></div></div>
+  <div class="kpis"><div class="card kpi k1" data-kpi="open" role="button" tabindex="0"><div class="t">تذاكر مفتوحة${ic('tk')}</div><b class="num">${open.length}</b><small>${T.filter(t => t.status === 'open' && !t.techId).length} بدون فني مسند</small></div>
+   <div class="card kpi k2" data-kpi="prog" role="button" tabindex="0"><div class="t">قيد العمل${ic('clock')}</div><b class="num">${prog.length}</b><small>${res.length} بانتظار التأكيد</small></div>
+   <div class="card kpi k3" data-kpi="closed" role="button" tabindex="0"><div class="t">أُغلقت اليوم${ic('ck')}</div><b class="num">${closedToday}</b><small>${T.filter(t => t.closedAt && monthKey(t.closedAt) === mk).length} خلال هذا الشهر</small></div>
+   <div class="card kpi k4" data-kpi="duty" role="button" tabindex="0"><div class="t">فنيون في الدوام${ic('users')}</div><b class="num">${onDuty.length}<small style="font-size:15px"> / ${techs().length}</small></b><small>${onDuty.map(u => esc(u.name.split(' ')[0])).join('، ') || 'لا أحد حالياً'}</small></div></div>
   <div class="cols"><div class="card"><div class="card-h"><h3>تذاكر تحتاج متابعة</h3><span class="sp"></span><button class="btn sec sm" data-pg="tickets">عرض الكل</button></div>${tTable([...res, ...prog, ...open].slice(0, 7), true)}</div>
    <div style="display:flex;flex-direction:column;gap:18px">${pend.length ? `<div class="card"><div class="card-h"><h3>تنبيهات الحضور</h3><span class="bdg urg num">${pend.length}</span></div>${pend.map(alertRow).join('')}</div>` : ''}
    <div class="card"><div class="card-h"><h3>إنجاز الفنيين</h3><small>${MON[new Date().getMonth()]}</small></div><div class="card-b"><div class="bars">${rows.map(([u, s]) => `<div class="br"><span class="tech"><span class="av">${esc(initials(u.name))}</span>${esc(u.name.split(' ')[0])}</span><div class="trk"><i style="width:${s.net / mx * 100}%"></i></div><b class="num">${s.net}</b></div>`).join('')}</div><p class="hint" style="margin-top:12px">صافي التذاكر المغلقة بعد الخصومات.</p></div></div></div></div>`; }
 function tTable(L, compact) { if (!L.length) return '<div class="empty">لا توجد تذاكر مطابقة.</div>';
+  if (innerWidth < 640) return `<div class="tcl">${L.map(tCard).join('')}</div>`;
   return `<div class="tw"><table class="tbl"><thead><tr><th>الرقم</th><th>المشترك</th><th class="hm">نوع العطل</th><th>الفني</th><th>الحالة</th>${compact ? '' : '<th class="hm">آخر تحديث</th>'}</tr></thead><tbody>${L.map(t => { const r = repeats(t.sub, t.id).length, last = t.updates[t.updates.length - 1];
     return `<tr data-tk="${t.id}"><td><span class="tno num">#${t.no}</span>${t.prio === 'urgent' ? ' <span class="bdg urg plain">عاجل</span>' : ''}</td><td class="sub"><b>${esc(t.sub.name)}</b><small><span class="num">${esc(t.sub.phone)}</span> · ${esc(t.sub.area)}${r ? ` · <span style="color:var(--warn)">مكررة ${r}</span>` : ''}</small></td><td class="hm">${esc(t.type)}</td><td>${t.techId ? `<span class="tech"><span class="av">${esc(initials(U(t.techId).name))}</span>${esc(U(t.techId).name)}</span>` : '<span style="color:var(--bad);font-weight:600">غير مسند</span>'}</td><td><span class="bdg ${STATUS[t.status][1]}">${STATUS[t.status][0]}</span></td>${compact ? '' : `<td class="hm" style="color:var(--mute);font-size:12.5px">${since(last.at)}</td>`}</tr>`; }).join('')}</tbody></table></div>`; }
 
@@ -154,7 +155,8 @@ function modal(title, body, foot, wide) { const m = document.createElement('div'
 
 /* الأحداث العامة لواجهة المكتب */
 document.addEventListener('click', e => { if (!ME || ME.role === 'tech') return; const q = s => e.target.closest(s); let b;
-  if (e.target.closest('.mdl') && !e.target.closest('[data-tk]')) return;
+  if ((e.target.closest('.mdl') || e.target.closest('.drw')) && !e.target.closest('[data-tk]')) return;
+  if ((b = q('[data-kpi]'))) return kpiPanel(b.dataset.kpi);
   if ((b = q('[data-pg]'))) return go(b.dataset.pg);
   if ((b = q('[data-tk]'))) return ticketView(b.dataset.tk);
   if ((b = q('[data-tst]'))) { TF.st = b.dataset.tst; return renderPage(); }
@@ -171,3 +173,33 @@ document.addEventListener('click', e => { if (!ME || ME.role === 'tech') return;
     if (a === 'saveset') { const s = DB.settings; if ($('#sLa')) { s.office = { lat: +$('#sLa').value, lng: +$('#sLo').value, radius: +$('#sR').value || 150, set: true }; } if ($('#sRp')) s.repeatDays = +$('#sRp').value || 30; logA('تعديل الإعدادات'); save(); toast('تم حفظ الإعدادات', 'ok'); }
     if (a === 'addoffice') { const n = prompt('اسم الموظف'); if (!n) return; const us = prompt('اسم المستخدم'); if (!us) return; const pw = prompt('كلمة المرور'); if (!pw) return; DB.users.push({ id: 'u' + uid(), name: n, role: 'office', user: us, pass: pw, phone: '' }); save(); renderDesk(); }
     if (a === 'reset') { if (!confirm('حذف كل البيانات وإعادة البيانات التجريبية؟')) return; localStorage.removeItem(KEY); location.reload(); } } });
+
+/* لوحات الفرز: عند الضغط على أي بطاقة في لوحة المتابعة */
+const STAGES = ['فُتحت', 'زيارة', 'حُلّت', 'أُغلقت'];
+function stageOf(t) { if (t.status === 'closed') return 3; if (t.status === 'res') return 2; if (t.updates.some(u => u.kind === 'arr')) return 1; return 0; }
+function tCard(t) { const st = stageOf(t), u = U(t.techId), age = (t.closedAt || Date.now()) - t.at;
+  return `<button class="tcard ${t.prio === 'urgent' ? 'urg' : ''}" data-tk="${t.id}"><div class="tc-top"><span class="tno num">#${t.no}</span><span class="bdg ${STATUS[t.status][1]}">${STATUS[t.status][0]}</span>${t.prio === 'urgent' ? '<span class="bdg urg plain">عاجلة</span>' : ''}<span class="sp"></span><span class="tc-age">${ic('clock')}${t.closedAt ? 'خلال ' + durTxt(age) : since(t.at)}</span></div>
+   <div class="tc-mid"><span class="tc-ic">${ic(FAULT[t.fault][1].slice(2))}</span><div class="jx"><b>${esc(t.sub.name)}</b><small>${esc(t.type)} · ${FAULT[t.fault][0]}</small></div>${t.rx ? `<span class="tc-sig num" style="color:${t.rx.a >= -22 ? 'var(--ok)' : t.rx.a >= -26 ? 'var(--warn)' : 'var(--bad)'}">${t.rx.a}<small>dBm</small></span>` : ''}</div>
+   <div class="tc-meta"><span>${ic('pin')}${esc(t.sub.area)}</span><span class="num">${ic('call')}${esc(t.sub.phone)}</span></div>
+   <div class="tc-steps">${STAGES.map((n, i) => `<span class="${i <= st ? 'on' : ''}"><i></i>${n}</span>`).join('')}</div>
+   <div class="tc-foot">${t.techId ? `<span class="tech"><span class="av">${esc(initials(u.name))}</span>${esc(u.name)}</span>` : `<span class="tc-none">${ic('alert')}بدون فني مسند</span>`}<span class="sp"></span><span class="tc-go">التفاصيل ${ic('back')}</span></div></button>`; }
+function kpiPanel(kind) { const T = DB.tickets, today = dayKey(Date.now()); let title, sub, icon, cls, list = '', stats = [];
+  if (kind === 'duty') { const all = techs().map(u => [u, attToday(u.id)]), on = all.filter(([, a]) => a && a.in && !a.out);
+    title = 'الفنيون في الدوام'; icon = 'users'; cls = 'k4'; sub = `${on.length} من أصل ${techs().length} فنيين`; stats = [['في الدوام', on.length], ['انتهى دوامهم', all.filter(([, a]) => a && a.out).length], ['لم يسجّلوا', all.filter(([, a]) => !a).length]];
+    list = all.sort((a, b) => (b[1] && b[1].in && !b[1].out ? 1 : 0) - (a[1] && a[1].in && !a[1].out ? 1 : 0)).map(([u, a]) => { const s = techStats(u.id), on = a && a.in && !a.out, act = T.filter(t => t.techId === u.id && t.status !== 'closed');
+      return `<div class="pcard"><div class="pc-h"><span class="av lg">${esc(initials(u.name))}</span><div class="jx"><b>${esc(u.name)}</b><small class="num">${esc(u.phone)}</small></div>${on ? '<span class="bdg res">في الدوام</span>' : a && a.out ? '<span class="bdg closed">انتهى دوامه</span>' : '<span class="bdg closed">لم يسجّل</span>'}</div>
+       <div class="pc-g"><div><small>الحضور</small><b class="num">${a && a.in ? hm(a.in.at) : '—'}</b></div><div><small>المدة</small><b class="num">${on ? durTxt(Date.now() - a.in.at) : a && a.out ? durTxt(a.out.at - a.in.at) : '—'}</b></div><div><small>تذاكر نشطة</small><b class="num">${act.length}</b></div><div><small>صافي الشهر</small><b class="num" style="color:var(--brand)">${s.net}</b></div></div>
+       ${act.length ? `<div class="pc-t">${act.map(t => `<button data-tk="${t.id}"><span class="num">#${t.no}</span>${esc(t.sub.name)}<span class="bdg ${STATUS[t.status][1]}">${STATUS[t.status][0]}</span></button>`).join('')}</div>` : ''}
+       <div class="pc-f">${ic('clock')}الدوام <span class="num">${(u.shift || {}).start || '09:00'} - ${(u.shift || {}).end || '17:00'}</span>${a && a.in && a.in.loc ? `<span class="sp"></span><a class="loc" href="${mapUrl(a.in.loc)}" target="_blank" rel="noopener">${ic('pin')}<span class="num">${Math.round(distM(a.in.loc, DB.settings.office))}</span> م من المكتب</a>` : ''}</div></div>`; }).join(''); }
+  else { let L; if (kind === 'open') { L = T.filter(t => t.status === 'open'); title = 'التذاكر المفتوحة'; icon = 'tk'; cls = 'k1'; sub = 'بانتظار وصول الفني'; }
+    else if (kind === 'prog') { L = T.filter(t => t.status === 'prog' || t.status === 'res'); title = 'قيد العمل'; icon = 'clock'; cls = 'k2'; sub = 'تذاكر يعمل عليها الفنيون أو بانتظار التأكيد'; }
+    else { L = T.filter(t => t.closedAt && dayKey(t.closedAt) === today); title = 'أُغلقت اليوم'; icon = 'ck'; cls = 'k3'; sub = 'تذاكر تم التأكد من حلها اليوم'; }
+    L = L.sort((a, b) => (b.prio === 'urgent') - (a.prio === 'urgent') || (kind === 'closed' ? b.closedAt - a.closedAt : a.at - b.at));
+    const oldest = L.length && kind !== 'closed' ? Math.min(...L.map(t => t.at)) : 0, avg = kind === 'closed' && L.length ? L.reduce((a, t) => a + (t.closedAt - t.at), 0) / L.length : 0;
+    stats = kind === 'closed' ? [['عدد التذاكر', L.length], ['متوسط مدة الحل', L.length ? durTxt(avg) : '—'], ['بقراءة إشارة', L.filter(t => t.rx).length]] : [['المجموع', L.length], ['عاجلة', L.filter(t => t.prio === 'urgent').length], [kind === 'open' ? 'بدون فني' : 'بانتظار التأكيد', kind === 'open' ? L.filter(t => !t.techId).length : L.filter(t => t.status === 'res').length], ['الأقدم', oldest ? since(oldest).replace('منذ ', '') : '—']];
+    list = L.length ? L.map(tCard).join('') : `<div class="drw-empty">${ic(icon)}<b>لا توجد تذاكر هنا</b><span>${kind === 'closed' ? 'لم تُغلق أي تذكرة اليوم بعد.' : 'كل شيء تحت السيطرة.'}</span></div>`; }
+  const d = document.createElement('div'); d.className = 'drw-wrap'; d.innerHTML = `<div class="drw ${cls}"><div class="drw-h"><button class="ib" data-dclose>${ic('x')}</button><span class="drw-ic">${ic(icon)}</span><h3>${title}</h3><p>${sub}</p>
+    <div class="drw-s">${stats.map(([n, v]) => `<div><b class="num">${v}</b><small>${n}</small></div>`).join('')}</div></div><div class="drw-b">${list}</div>${kind === 'open' ? `<div class="drw-f"><button class="btn grad blk" data-act="newt">${ic('plus')}فتح تذكرة جديدة</button></div>` : ''}</div>`;
+  const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 220); };
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-dclose]')) return close(); const tk = e.target.closest('[data-tk]'); if (tk) { e.stopPropagation(); ticketView(tk.dataset.tk); } if (e.target.closest('[data-act="newt"]')) { e.stopPropagation(); close(); newTicket(); } });
+  document.body.appendChild(d); }
