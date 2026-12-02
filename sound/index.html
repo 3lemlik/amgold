@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-5">
+<meta name="app-build" content="2026.12.02-6">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -205,6 +205,9 @@ input{font:inherit;color:inherit}
 .inp:focus{border-color:var(--acc)}
 #toast{position:fixed;top:calc(12px + var(--sat));left:50%;transform:translate(-50%,-160%);z-index:60;background:var(--panel2);border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-size:14px;transition:transform .3s;max-width:90vw;text-align:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.8)}
 #toast.show{transform:translate(-50%,0)}#toast.bad{border-color:var(--bad)}#toast.ok{border-color:var(--ok)}
+#addSh{position:fixed;inset:0;z-index:42;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+#addSh .shc{padding:10px 16px calc(18px + var(--sab))}
+#addSh .row .btn{width:auto;margin:0;flex:none;justify-content:center}#addSh .go{justify-content:center;margin-top:10px}
 /* lists page */
 .smart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .smc{padding:14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);text-align:right;display:flex;flex-direction:column;gap:10px;min-width:0;position:relative;overflow:hidden}
@@ -378,13 +381,7 @@ input{font:inherit;color:inherit}
   <div class="top"><div class="mark">AM<em>SOUND</em></div><div class="topR"><button class="pc" id="pc" data-go="pc"><i></i><span>الحاسبة…</span></button><button class="icb" id="setB" aria-label="الإعدادات"><svg class="ic"><use href="#i-gear"/></svg></button></div></div>
 
   <section class="pg on" id="pg-home">
-    <div class="card br add">
-      <div class="eye">01 · NEW ── YOUTUBE</div>
-      <h1>الصق رابط اليوتيوب</h1>
-      <div class="row"><input class="url" id="url" type="url" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" id="paste" aria-label="لصق"><svg class="ic"><use href="#i-paste"/></svg></button></div>
-      <button class="btn pri go" id="goB"><svg class="ic"><use href="#i-down"/></svg>حوّله لصوت</button>
-      <div class="hint">مقطع لو قائمة تشغيل كاملة، الحاسبة تنزّلها وتلگاها بمكتبتك حتى بدون نت.</div>
-    </div>
+    <div class="eye">01 · LIBRARY ── AM</div>
     <div id="jobsW" class="hide"><div class="sec"><h2>دا يتحضّر</h2><small class="num" id="jobsN"></small></div><div class="jobs" id="jobs"></div></div>
     <div class="sec"><h2>مكتبتي</h2><small class="num" id="libN"></small></div>
     <div class="chips" id="sortC"></div>
@@ -436,6 +433,14 @@ input{font:inherit;color:inherit}
     <button id="tAdd"><svg class="ic"><use href="#i-addl"/></svg><span>لقائمة</span></button>
   </div>
   <div class="bms" id="bms"></div>
+</div></div>
+
+<div id="addSh" class="hide"><div class="shc add">
+  <div class="eye">NEW ── YOUTUBE</div>
+  <div class="sec" style="margin:0 0 12px"><h2 style="font:800 21px/1.35 Alexandria">الصق رابط اليوتيوب</h2><span class="sp"></span><button class="icb" id="addX" aria-label="سد"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="row"><input class="url" id="url" type="url" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" id="paste" aria-label="لصق"><svg class="ic"><use href="#i-paste"/></svg></button></div>
+  <button class="btn pri go" id="goB"><svg class="ic"><use href="#i-down"/></svg>حوّله لصوت</button>
+  <div class="hint">مقطع لو قائمة تشغيل كاملة، الحاسبة تنزّلها وتلگاها بمكتبتك حتى بدون نت.</div>
 </div></div>
 
 <div id="trim" class="hide"><div class="trc">
@@ -811,7 +816,7 @@ function libSorted() { let L = LIB.slice(); const q = $('#q').value.trim().toLow
 function renderLib() { $('#sortC').innerHTML = SORTS.map(([k, n]) => `<button class="chip ${S.sort === k ? 'on' : ''}" data-sort="${k}">${k === 'fav' ? '<svg class="ic"><use href="#i-heart"/></svg>' : ''}${n}</button>`).join('');
   const L = libSorted(); CTXS.lib = { name: S.sort === 'fav' ? 'المفضلة' : 'مكتبتي', ids: L.map(t => t.id) };
   $('#libN').textContent = LIB.length ? LIB.length : '';
-  $('#lib').innerHTML = L.length ? L.map(t => row(t, { ctx: 'lib' })).join('') : `<div class="empty">${!LIB.length ? 'لحد الآن ماكو صوتيات. الصق رابط فوگ وابدي.' : S.sort === 'fav' && !$('#q').value ? 'ماكو مفضلة لحد الآن. دوس القلب على أي مقطع.' : 'ماكو نتيجة'}</div>`; }
+  $('#lib').innerHTML = L.length ? L.map(t => row(t, { ctx: 'lib' })).join('') : `<div class="empty">${!LIB.length ? 'لحد الآن ماكو صوتيات. دوس زر + اللي جوه وضيف رابط.' : S.sort === 'fav' && !$('#q').value ? 'ماكو مفضلة لحد الآن. دوس القلب على أي مقطع.' : 'ماكو نتيجة'}</div>`; }
 
 /* القوائم */
 const SMART = { fav: ['المفضلة', 'i-heart', '236,28,50'], top: ['الأكثر سماعاً', 'i-fire', '242,165,22'], recent: ['آخر ما انضاف', 'i-clock', '47,123,255'], old: ['ما سمعتها من زمان', 'i-hist', '18,184,212'], clips: ['المقاطع المقصوصة', 'i-cut', '22,196,127'], moments: ['لحظاتي', 'i-pin', '255,77,141'] };
@@ -825,7 +830,7 @@ function renderLists() { const box = $('#pg-lists'); if (LV) return renderLV(box
   box.innerHTML = `<div class="eye">02 · PLAYLISTS ── AM</div><div class="sec" style="margin-top:0"><h1 class="ph" style="margin:0">قوائمي</h1><span class="sp"></span><button class="btn pri sm" data-newpl><svg class="ic"><use href="#i-plus"/></svg>قائمة جديدة</button></div>
   <div class="smart">${Object.entries(SMART).map(([k, [n, ic, c]]) => { const L = smartIds(k), cnt = k === 'moments' ? Object.values(BM).reduce((a, x) => a + x.length, 0) : L.length; return `<button class="smc" data-smart="${k}" style="--c:${c}"><svg class="ic"><use href="#${ic}"/></svg><div><b>${n}</b><small><span class="num">${cnt}</span> ${k === 'moments' ? 'لحظة' : 'مقطع'}</small></div></button>`; }).join('')}</div>
   <div class="sec"><h2>قوائمك</h2><small class="num">${PLS.length || ''}</small></div>
-  <div class="pls">${PLS.length ? PLS.map(p => { const have = p.ids.filter(id => byId(id)), tot = have.reduce((a, id) => a + lenOf(byId(id)), 0); return `<button class="pli" data-pl="${p.id}">${mos(p)}<div class="jx"><b dir="auto">${esc(p.name)}</b><small>${p.yt ? '<svg class="ic" style="width:14px;height:14px"><use href="#i-yt"/></svg>' : ''}<span class="num">${have.length}${p.yt && have.length < p.ids.length ? '/' + p.ids.length : ''}</span> مقطع · <span class="num">${tm(tot)}</span></small></div><svg class="ic" style="color:var(--faint);transform:scaleX(-1)"><use href="#i-back"/></svg></button>`; }).join('') : '<div class="empty">سوّي قائمة للجم، للسيارة، للنوم… أو الصق رابط قائمة يوتيوب بالرئيسية وتنزل كلها.</div>'}</div>`; }
+  <div class="pls">${PLS.length ? PLS.map(p => { const have = p.ids.filter(id => byId(id)), tot = have.reduce((a, id) => a + lenOf(byId(id)), 0); return `<button class="pli" data-pl="${p.id}">${mos(p)}<div class="jx"><b dir="auto">${esc(p.name)}</b><small>${p.yt ? '<svg class="ic" style="width:14px;height:14px"><use href="#i-yt"/></svg>' : ''}<span class="num">${have.length}${p.yt && have.length < p.ids.length ? '/' + p.ids.length : ''}</span> مقطع · <span class="num">${tm(tot)}</span></small></div><svg class="ic" style="color:var(--faint);transform:scaleX(-1)"><use href="#i-back"/></svg></button>`; }).join('') : '<div class="empty">سوّي قائمة للجم، للسيارة، للنوم… أو ضيف رابط قائمة يوتيوب من زر + وتنزل كلها.</div>'}</div>`; }
 function renderLV(box) {
   let name, ids, pl = null;
   if (LV.t === 'pl') { pl = PLS.find(p => p.id === LV.id); if (!pl) { LV = null; return renderLists(); } name = pl.name; ids = pl.ids; } else { name = SMART[LV.k][0]; ids = smartIds(LV.k); }
@@ -884,17 +889,19 @@ async function delTrack(t) { const kids = LIB.filter(x => x.clip && x.clip.p ===
 /* ===== إضافة رابط ===== */
 async function addURL(raw) { const u = (raw != null ? raw : $('#url').value).trim(), v = vid(u), L = lid(u);
   if (!v && !L) { toast('هذا مو رابط يوتيوب', 'bad'); $('#url').focus(); return; }
-  if (L && v) return sheet('هذا الرابط بي قائمة تشغيل', `<button class="btn ghost" data-ch="v"><svg class="ic"><use href="#i-lib"/></svg>بس هذا المقطع</button><button class="btn ghost" data-ch="l"><svg class="ic"><use href="#i-list"/></svg>القائمة كلها</button>`, (b, close) => { if (!b.dataset.ch) return; close(); b.dataset.ch === 'v' ? submitVid(v) : submitList(L); });
+  if (L && v) { closeAdd(); return sheet('هذا الرابط بي قائمة تشغيل', `<button class="btn ghost" data-ch="v"><svg class="ic"><use href="#i-lib"/></svg>بس هذا المقطع</button><button class="btn ghost" data-ch="l"><svg class="ic"><use href="#i-list"/></svg>القائمة كلها</button>`, (b, close) => { if (!b.dataset.ch) return; close(); b.dataset.ch === 'v' ? submitVid(v) : submitList(L); }); }
   if (L) return submitList(L); submitVid(v); }
-async function submitVid(v) { if (LIB.some(t => t.vid === v && !t.clip && !t.cut)) { toast('هذا موجود بمكتبتك'); return; } if (JOBS.some(j => vid(j.url) === v && j.ss == null)) { toast('هذا دا يتحضّر'); return; }
-  $('#goB').disabled = true; try { await API.add('https://www.youtube.com/watch?v=' + v); $('#url').value = ''; sfx('ok'); toast(GW && GW.on ? 'انضاف، الحاسبة تبدي بي' : 'انضاف، يبدي أول ما تشتغل الحاسبة', 'ok'); } catch (e) { toast('ما انضاف، جرّب مرة ثانية', 'bad'); } $('#goB').disabled = false; }
+async function submitVid(v) { if (LIB.some(t => t.vid === v && !t.clip && !t.cut)) { closeAdd(); toast('هذا موجود بمكتبتك'); return; } if (JOBS.some(j => vid(j.url) === v && j.ss == null)) { toast('هذا دا يتحضّر'); return; }
+  $('#goB').disabled = true; try { await API.add('https://www.youtube.com/watch?v=' + v); $('#url').value = ''; closeAdd(); sfx('ok'); toast(GW && GW.on ? 'انضاف، الحاسبة تبدي بي' : 'انضاف، يبدي أول ما تشتغل الحاسبة', 'ok'); } catch (e) { toast('ما انضاف، جرّب مرة ثانية', 'bad'); } $('#goB').disabled = false; }
 async function submitList(L) { if (JOBS.some(j => j.mode === 'pl' && lid(j.url) === L)) { toast('هاي القائمة دا تتحضّر'); return; }
-  $('#goB').disabled = true; try { await API.add({ url: 'https://www.youtube.com/playlist?list=' + L, mode: 'pl', skip: [...new Set(LIB.filter(t => t.vid && !t.clip && !t.cut).map(t => t.vid))].slice(0, 800) }); $('#url').value = ''; sfx('ok'); toast('انضافت القائمة، الحاسبة تقراها وتنزّل كل مقاطعها', 'ok'); } catch (e) { toast('ما انضافت، جرّب مرة ثانية', 'bad'); } $('#goB').disabled = false; }
+  $('#goB').disabled = true; try { await API.add({ url: 'https://www.youtube.com/playlist?list=' + L, mode: 'pl', skip: [...new Set(LIB.filter(t => t.vid && !t.clip && !t.cut).map(t => t.vid))].slice(0, 800) }); $('#url').value = ''; closeAdd(); sfx('ok'); toast('انضافت القائمة، الحاسبة تقراها وتنزّل كل مقاطعها', 'ok'); } catch (e) { toast('ما انضافت، جرّب مرة ثانية', 'bad'); } $('#goB').disabled = false; }
 $('#goB').onclick = () => addURL(); $('#url').onkeydown = e => { if (e.key === 'Enter') addURL(); };
 $('#paste').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $('#url').value = t.trim(); if (vid(t) || lid(t)) addURL(); } } catch (e) { toast('اضغط مطوّل على الخانة واختار لصق'); $('#url').focus(); } };
-$('#navAdd').onclick = () => { go('home'); window.scrollTo(0, 0); setTimeout(() => $('#url').focus(), 60); };
+function openAdd() { $('#addSh').classList.remove('hide'); $('#url').focus(); sfx('tap'); }
+function closeAdd() { $('#addSh').classList.add('hide'); $('#url').blur(); }
+$('#navAdd').onclick = openAdd; $('#addX').onclick = closeAdd; $('#addSh').addEventListener('click', e => { if (e.target.id === 'addSh') closeAdd(); });
 $('#q').oninput = renderLib;
-const shp = new URLSearchParams(location.search), shU = shp.get('url') || shp.get('text'); if (shU && (vid(shU) || lid(shU))) { $('#url').value = (shU.match(/https?:\/\/\S+/) || [shU])[0]; history.replaceState(null, '', location.pathname); }
+const shp = new URLSearchParams(location.search), shU = shp.get('url') || shp.get('text'); if (shU && (vid(shU) || lid(shU))) { $('#url').value = (shU.match(/https?:\/\/\S+/) || [shU])[0]; history.replaceState(null, '', location.pathname); setTimeout(() => $('#addSh').classList.remove('hide'), 300); }
 
 /* ===== الكبسات ===== */
 document.addEventListener('click', async e => {
