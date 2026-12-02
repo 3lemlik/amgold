@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-3">
+<meta name="app-build" content="2026.12.02-4">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -63,8 +63,8 @@ input{font:inherit;color:inherit}
 .url:focus{border-color:var(--acc)}
 .add .go{width:100%;margin-top:10px}
 .hint{font-size:12.5px;color:var(--faint);margin-top:10px}
-.sec{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 10px}
-.sec h2{font:700 17px Alexandria}.sec small{color:var(--faint);font-size:12.5px}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:26px 2px 10px}
+.sec h2{font:700 17px Alexandria}.sec small{color:var(--faint);font-size:12.5px;margin-inline-start:8px}
 .jobs{display:flex;flex-direction:column;gap:8px}
 .job{display:flex;gap:12px;align-items:center;padding:10px}
 .th{width:64px;height:48px;border-radius:10px;background:var(--panel3) center/cover no-repeat;flex:none;position:relative;overflow:hidden}
@@ -99,6 +99,7 @@ input{font:inherit;color:inherit}
 .seek{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11.5px;color:var(--dim)}
 input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:linear-gradient(to left,var(--acc) var(--p,0%),var(--panel3) var(--p,0%));direction:rtl;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}
+.redoAll{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft,rgba(236,28,50,.12));color:var(--accent,#ec1c32);border:0;border-radius:999px;padding:6px 12px;font:600 12px "Readex Pro",sans-serif;cursor:pointer}.redoAll .ic{width:14px;height:14px}.redoAll:active{transform:scale(.96)}.redoAll[hidden]{display:none}
 /* sheet + toast */
 .sh{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .shc{width:min(520px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:22px 22px 0 0;padding:10px 16px calc(16px + var(--sab))}
@@ -149,7 +150,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
     <div class="hint" id="hint">الحاسبة تنزّل الصوت وتدزه هنا، وتلگاه بمكتبتك حتى بدون نت.</div>
   </div>
   <div id="jobsW"><div class="sec"><h2>دا يتحضّر</h2><small id="jobsN"></small></div><div class="jobs" id="jobs"></div></div>
-  <div class="sec"><h2>مكتبتي</h2><small class="num" id="libN"></small></div>
+  <div class="sec"><h2>مكتبتي</h2><small class="num" id="libN"></small><button class="redoAll" id="redoAll" type="button"><svg class="ic"><use href="#i-retry"/></svg>نزّل الكل من جديد</button></div>
   <input class="srch" id="q" placeholder="دوّر بالمكتبة">
   <div class="lib" id="lib"></div>
   <div class="credit">تصميم وبرمجة <b>علي مالك</b></div>
@@ -187,7 +188,7 @@ let LIB = [], JOBS = [], CUR = null, GW = null;
 async function loadLib() { LIB = (await IDB.all()).sort((a, b) => b.at - a.at); renderLib(); }
 function renderLib() {
   const q = $('#q').value.trim().toLowerCase(), L = LIB.filter(t => !q || (t.title + ' ' + (t.by || '')).toLowerCase().includes(q));
-  $('#libN').textContent = LIB.length ? LIB.length : '';
+  $('#libN').textContent = LIB.length ? LIB.length : ''; $('#redoAll').hidden = !LIB.length;
   $('#lib').innerHTML = L.length ? L.map(t => `<div class="tr ${CUR && CUR.id === t.id ? 'on' : ''} ${CUR && CUR.id === t.id && !$('#au').paused ? 'play' : ''}" data-t="${t.id}"><div class="th" style="background-image:url('${thumb(t.vid)}')"><div class="eq"><i></i><i></i><i></i></div></div><div class="jx"><b>${esc(t.title)}</b><small>${esc(t.by || '')}${t.by ? ' · ' : ''}<span class="num">${tm(t.dur)}</span></small></div><button class="tb n" data-more="${t.id}" aria-label="خيارات"><svg class="ic"><use href="#i-more"/></svg></button></div>`).join('')
     : `<div class="empty">${LIB.length ? 'ماكو نتيجة' : 'لحد الآن ماكو صوتيات. الصق رابط فوك وابدي.'}</div>`;
 }
@@ -222,6 +223,10 @@ if (!DEMO) {
     watch(cb, gw) { cbJ = cb; cbG = gw; gw({ at: Date.now(), busy: false }); push(); },
     fetch: async (j, prog) => { prog(100); return wav(6); } };
 }
+/* إعادة التنزيل: نفس الرابط المحفوظ، والجديد يتبدّل محل القديم */
+const tUrl = t => t.url || (t.vid ? 'https://www.youtube.com/watch?v=' + t.vid : '');
+async function redo(t) { const u = tUrl(t); if (!u) return 0; if (JOBS.some(j => vid(j.url) === vid(u))) return 2; await API.add(u); return 1; }
+$('#redoAll').onclick = async () => { const L2 = LIB.filter(t => tUrl(t)); if (!L2.length) return; if (!confirm(`ينزّل ${L2.length} مقطع من جديد ويبدّلهن بالنسخة المصلّحة؟`)) return; let n = 0; for (const t of L2) { try { if (await redo(t) === 1) n++; } catch (e) { } } toast(n ? `انضافن ${n}، يتبدّلن وحدهن من يخلصن` : 'كلهن دا يتحضّرن', 'ok'); };
 const busyDL = new Set();
 async function onJobs(J) {
   JOBS = J; renderJobs();
@@ -293,10 +298,11 @@ document.addEventListener('click', async e => {
 $('#q').oninput = renderLib;
 const fname = t => (t.title || 'audio').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80).trim() + '.' + (t.ext || 'm4a');
 function more(t) { if (!t) return; const d = document.createElement('div'); d.className = 'sh';
-  d.innerHTML = `<div class="shc"><h3>${esc(t.title)}</h3><button class="btn ghost" data-a="share"><svg class="ic"><use href="#i-share"/></svg>احفظه بالملفات أو دزه</button><button class="btn ghost" data-a="dl"><svg class="ic"><use href="#i-down"/></svg>نزّله كملف</button><button class="btn ghost del" data-a="del"><svg class="ic"><use href="#i-trash"/></svg>احذفه من المكتبة</button></div>`;
+  d.innerHTML = `<div class="shc"><h3>${esc(t.title)}</h3><button class="btn ghost" data-a="share"><svg class="ic"><use href="#i-share"/></svg>احفظه بالملفات أو دزه</button><button class="btn ghost" data-a="dl"><svg class="ic"><use href="#i-down"/></svg>نزّله كملف</button><button class="btn ghost" data-a="redo"><svg class="ic"><use href="#i-retry"/></svg>نزّله من جديد</button><button class="btn ghost del" data-a="del"><svg class="ic"><use href="#i-trash"/></svg>احذفه من المكتبة</button></div>`;
   d.onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; d.remove();
     if (a === 'share') { const f = new File([t.blob], fname(t), { type: t.mime }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: t.title }); } catch (x) { } } else a2dl(t); }
     if (a === 'dl') a2dl(t);
+    if (a === 'redo') { const r = await redo(t); toast(r === 1 ? (GW && GW.on ? 'رجع ينزل، يتبدّل وحده من يخلص' : 'انضاف، ينزل أول ما تشتغل الحاسبة') : r === 2 ? 'هذا دا يتحضّر' : 'ما لگيت رابطه', r === 1 ? 'ok' : ''); }
     if (a === 'del') { if (CUR && CUR.id === t.id) { au.pause(); $('#pl').classList.add('hide'); CUR = null; } await IDB.del(t.id); await loadLib(); toast('انحذف'); } };
   document.body.appendChild(d); }
 function a2dl(t) { const u = URL.createObjectURL(t.blob), a = document.createElement('a'); a.href = u; a.download = fname(t); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
