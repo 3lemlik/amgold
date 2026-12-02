@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-10">
+<meta name="app-build" content="2026.12.02-11">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -469,6 +469,20 @@ input{font:inherit;color:inherit}
 .recc b{font:700 24px "JetBrains Mono"}.recc small{font-size:12.5px;color:var(--dim)}
 .vn{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}.vn.on .jx b{color:var(--acc)}
 @media(max-width:360px){.qa{grid-template-columns:repeat(4,minmax(0,1fr))}.apps{grid-template-columns:repeat(3,minmax(0,1fr))}.dt b{font-size:18px}.hello h1{font-size:22px}}
+
+#rc .padonly{display:none}#rc.pad .padonly{display:grid}#rc.pad .nopad{display:none}
+#rc.pad #rcImg{touch-action:none}
+.rcfsb{display:none}
+#rc.fs .rch,#rc.fs .rcm{display:none}
+#rc.fs .rcw{display:flex;align-items:center;justify-content:center;overflow:hidden}
+#rc.fs #rcImg{width:auto}
+#rc.fs .rcfsb{display:flex;position:absolute;top:calc(8px + var(--sat));left:calc(8px + env(safe-area-inset-left));gap:6px;z-index:3}
+.rcfsb button{height:38px;min-width:38px;padding:0 10px;border-radius:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;gap:6px;font-size:12.5px;opacity:.75}
+.rcfsb .ic{width:18px;height:18px}
+.ocrl{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.ocr{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.ocr.off{opacity:.45}.ocr .jx b{font-size:13px;font-weight:500}.ocr>b{font-size:14px;flex:none}
+.ocrraw{font:11px/1.5 "JetBrains Mono";white-space:pre-wrap;direction:ltr;text-align:left;color:var(--dim);max-height:200px;overflow:auto;background:var(--panel2);border-radius:10px;padding:8px;margin-top:6px;-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -540,6 +554,8 @@ input{font:inherit;color:inherit}
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
 <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></symbol>
 <symbol id="i-hq" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M11 9v6M7 12h4M14 9h2a2 2 0 012 2v2a2 2 0 01-2 2h-2z"/></symbol>
+<symbol id="i-fs" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 </defs></svg>
 
 <div id="login" class="hide"><form class="lg" id="lgF" autocomplete="off">
@@ -639,9 +655,9 @@ input{font:inherit;color:inherit}
   <button class="btn pri" id="trSave" style="width:100%;margin-top:14px"><svg class="ic"><use href="#i-cut"/></svg>احفظ المقطع</button>
 </div></div>
 
-<div id="rc" class="hide"><div class="rch"><button class="icb" id="rcX" aria-label="سد"><svg class="ic"><use href="#i-x"/></svg></button><div class="rcs"><b>شاشة الحاسبة</b><small id="rcSt">دا يتصل…</small></div><button class="icb" id="rcHQ" aria-label="الوضوح"><svg class="ic"><use href="#i-hq"/></svg></button><button class="icb" id="rcZ" aria-label="تكبير"><svg class="ic"><use href="#i-zoom"/></svg></button><button class="icb" id="rcK" aria-label="كيبورد"><svg class="ic"><use href="#i-kbd"/></svg></button></div>
-  <div class="rcw" id="rcW"><img id="rcImg" alt=""><div class="rcph" id="rcPh"><svg class="ic"><use href="#i-pc"/></svg><span>ينتظر أول صورة من الحاسبة…</span></div></div>
-  <div class="rcm" id="rcM"><button data-rm="click" class="on">كبسة</button><button data-rm="right">يمين</button><button data-rm="dbl">دبل</button><button data-rm="drag">سحب</button><span class="sp"></span><button data-rs="3" aria-label="لفوگ"><svg class="ic"><use href="#i-up"/></svg></button><button data-rs="-3" aria-label="لجوه"><svg class="ic"><use href="#i-dn"/></svg></button></div>
+<div id="rc" class="hide"><div class="rch"><button class="icb" id="rcX" aria-label="سد"><svg class="ic"><use href="#i-x"/></svg></button><div class="rcs"><b>شاشة الحاسبة</b><small id="rcSt">دا يتصل…</small></div><button class="icb" id="rcFS" aria-label="ملء الشاشة"><svg class="ic"><use href="#i-fs"/></svg></button><button class="icb" id="rcHQ" aria-label="الوضوح"><svg class="ic"><use href="#i-hq"/></svg></button><button class="icb" id="rcZ" aria-label="تكبير"><svg class="ic"><use href="#i-zoom"/></svg></button><button class="icb" id="rcK" aria-label="كيبورد"><svg class="ic"><use href="#i-kbd"/></svg></button></div>
+  <div class="rcw" id="rcW"><img id="rcImg" alt=""><div class="rcfsb"><button data-fsx aria-label="طلع من ملء الشاشة"><svg class="ic"><use href="#i-x"/></svg></button><button data-fsm aria-label="بدّل الوضع"><svg class="ic"><use href="#i-mouse"/></svg><span id="fsML">لمس</span></button><button data-fsk aria-label="كيبورد"><svg class="ic"><use href="#i-kbd"/></svg></button></div><div class="rcph" id="rcPh"><svg class="ic"><use href="#i-pc"/></svg><span>ينتظر أول صورة من الحاسبة…</span></div></div>
+  <div class="rcm" id="rcM"><button data-rm="pad">ماوس باد</button><button data-rm="click" class="on">لمس</button><button data-rm="right" class="nopad">يمين</button><button data-rm="dbl" class="nopad">دبل</button><button data-rm="drag" class="nopad">سحب</button><button data-pb="L" class="padonly">يسار</button><button data-pb="R" class="padonly">يمين</button><button data-phold class="padonly">مسك</button><span class="sp"></span><button data-rs="3" aria-label="لفوگ"><svg class="ic"><use href="#i-up"/></svg></button><button data-rs="-3" aria-label="لجوه"><svg class="ic"><use href="#i-dn"/></svg></button></div>
   <div class="rck hide" id="rcKb"><input id="rcIn" placeholder="اكتب هنا ويوصل للحاسبة" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto"><div class="rckeys">
   <button data-vk="0D">Enter</button><button data-vk="08">⌫</button><button data-vk="1B">Esc</button><button data-vk="09">Tab</button><button data-vk="5B">Win</button><button data-vk="12+09">Alt+Tab</button><button data-vk="11+43">Ctrl+C</button><button data-vk="11+56">Ctrl+V</button><button data-vk="11+5A">Ctrl+Z</button><button data-vk="11+41">Ctrl+A</button><button data-vk="5B+44">Win+D</button><button data-vk="12+73">Alt+F4</button><button data-vk="25">←</button><button data-vk="26">↑</button><button data-vk="28">↓</button><button data-vk="27">→</button></div></div>
 </div>
@@ -649,6 +665,7 @@ input{font:inherit;color:inherit}
 <div id="wr" class="hide"><div class="wrbg"></div><div class="wrbars" id="wrBars"></div><div class="wrm" id="wrM"></div><button class="wrx" id="wrX" aria-label="سد"><svg class="ic"><use href="#i-x"/></svg></button><div class="wrs" id="wrS"></div><div class="wrtap"><div data-wr="-1"></div><div data-wr="1"></div></div></div>
 
 <audio id="au" preload="auto" playsinline></audio>
+<input type="file" id="mt5F" accept="image/*" multiple class="hide">
 <input type="file" id="impF" accept="application/json,.json" class="hide">
 <div id="toast"></div>
 
@@ -1324,8 +1341,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go][
 document.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; const t = b.closest('[data-tabs]').dataset.tabs; SUB[t] = b.dataset.tab; RENDER[t](); sfx('tap'); });
 
 /* ===== زر + : إضافة سريعة لكل شي ===== */
-function openQuick() { sfx('tap'); sheet('شنو تضيف؟', `<div class="qk">${[['yt', 'i-yt', 'رابط يوتيوب'], ['out', 'i-wallet', 'مصروف'], ['in', 'i-plus', 'دخل'], ['task', 'i-ck', 'مهمة'], ['note', 'i-note', 'ملاحظة'], ['voice', 'i-mic', 'تسجيل صوتي'], ['gym', 'i-gym', 'تمرين'], ['trade', 'i-gold', 'صفقة'], ['car', 'i-car', 'صيانة'], ['debt', 'i-hand', 'دين'], ['file', 'i-up', 'ملف للحاسبة'], ['alert', 'i-bell', 'تنبيه ذهب']].map(([k, ic, n]) => `<button data-qk="${k}"><svg class="ic"><use href="#${ic}"/></svg><span>${n}</span></button>`).join('')}</div>`, (b, close) => { const k = b.dataset.qk; if (!k) return; close();
-    ({ yt: openAdd, out: () => moneySheet(null, 'out'), in: () => moneySheet(null, 'in'), task: () => { go('notes'); SUB.notes = 'tasks'; renderNotes(); setTimeout(() => $('#tkIn') && $('#tkIn').focus(), 100); }, note: () => noteSheet(), voice: () => { go('notes'); SUB.notes = 'voice'; renderNotes(); }, gym: () => { go('gym'); gymStart(); }, trade: () => tradeSheet(), car: () => carLogSheet(), debt: () => debtSheet(), file: () => { go('pc'); setTimeout(() => $('#upF') && $('#upF').click(), 100); }, alert: () => alertSheet() })[k](); }); }
+function openQuick() { sfx('tap'); sheet('شنو تضيف؟', `<div class="qk">${[['yt', 'i-yt', 'رابط يوتيوب'], ['out', 'i-wallet', 'مصروف'], ['in', 'i-plus', 'دخل'], ['task', 'i-ck', 'مهمة'], ['note', 'i-note', 'ملاحظة'], ['voice', 'i-mic', 'تسجيل صوتي'], ['gym', 'i-gym', 'تمرين'], ['trade', 'i-gold', 'صفقة'], ['mt5', 'i-cam', 'صفقات من صورة'], ['car', 'i-car', 'صيانة'], ['debt', 'i-hand', 'دين'], ['file', 'i-up', 'ملف للحاسبة'], ['alert', 'i-bell', 'تنبيه ذهب']].map(([k, ic, n]) => `<button data-qk="${k}"><svg class="ic"><use href="#${ic}"/></svg><span>${n}</span></button>`).join('')}</div>`, (b, close) => { const k = b.dataset.qk; if (!k) return; close();
+    ({ yt: openAdd, out: () => moneySheet(null, 'out'), in: () => moneySheet(null, 'in'), task: () => { go('notes'); SUB.notes = 'tasks'; renderNotes(); setTimeout(() => $('#tkIn') && $('#tkIn').focus(), 100); }, note: () => noteSheet(), voice: () => { go('notes'); SUB.notes = 'voice'; renderNotes(); }, gym: () => { go('gym'); gymStart(); }, trade: () => tradeSheet(), mt5: () => $('#mt5F').click(), car: () => carLogSheet(), debt: () => debtSheet(), file: () => { go('pc'); setTimeout(() => $('#upF') && $('#upF').click(), 100); }, alert: () => alertSheet() })[k](); }); }
 
 /* ===== الحاسبة: تحكم كامل من الموبايل ===== */
 const upFor = sec => { const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60); return d ? `${d} يوم و ${h} ساعة` : h ? `${h} ساعة و ${m} دقيقة` : `${m} دقيقة`; };
@@ -1397,18 +1414,18 @@ async function fsOpen(p = '') { let box = document.querySelector('#fsSh'); if (!
   if (!r.ok || !r.data) { box.innerHTML = `<div class="empty">${r.timeout ? (GW && GW.on ? 'الحاسبة ما ردّت' : 'الحاسبة مطفية') : 'ما گدرت أفتحه: ' + esc(r.msg || '')}</div>`; return; }
   const L = r.data; box.innerHTML = `${L.path ? `<div class="fsp"><button class="icb" data-fs="${esc(L.parent || '')}" aria-label="رجوع"><svg class="ic"><use href="#i-back"/></svg></button><span dir="ltr" class="num">${esc(L.path)}</span></div>` : ''}` + (L.items.length ? L.items.map(x => `<button class="fsi" ${x.d ? `data-fs="${esc(x.p)}"` : `data-fget="${esc(x.p)}" data-fsz="${x.s || 0}"`}><svg class="ic" style="color:${x.d ? 'var(--warn)' : 'var(--dim)'}"><use href="#${x.d ? 'i-folder' : 'i-file'}"/></svg><span class="jx"><b dir="auto">${esc(x.n)}</b>${x.d ? '' : `<small><span class="num">${mb(x.s || 0)}</span></small>`}</span></button>`).join('') : '<div class="empty">المجلد فارغ</div>') + (L.more ? '<p class="hint">بس أول 500 ملف ظاهرة.</p>' : ''); }
 /* ===== التحكم بالشاشة ===== */
-const RC = { open: false, mode: 'click', zoom: 1, hq: false, seq: 0, ev: [], reset: 0, ping: 0, last: 0, w: 0, h: 0, sending: false, pend: false };
+const RC = { open: false, hold: false, mode: 'click', zoom: 1, hq: false, seq: 0, ev: [], reset: 0, ping: 0, last: 0, w: 0, h: 0, sending: false, pend: false };
 function rcOpen() { RC.open = true; RC.reset = Date.now(); RC.seq = 0; RC.ev = []; $('#rc').classList.remove('hide'); $('#rcPh').classList.remove('hide'); $('#rcImg').removeAttribute('src'); rcCtl(); clearInterval(RC.ping); RC.ping = setInterval(() => { if (RC.open && !document.hidden) rcCtl(); }, 5000); rcStat(); if (!(GW && GW.on)) toast('الحاسبة مطفية حالياً', 'bad'); }
-function rcClose() { RC.open = false; clearInterval(RC.ping); API.setDoc('_scrc', { on: false, at: Date.now() }).catch(() => { }); $('#rc').classList.add('hide'); $('#rcKb').classList.add('hide'); $('#rcIn').blur(); }
+function rcClose() { RC.open = false; $('#rc').classList.remove('fs'); if (RC.hold) { RC.hold = false; rcSend({ t: 'upc', b: 'L' }); } clearInterval(RC.ping); API.setDoc('_scrc', { on: false, at: Date.now() }).catch(() => { }); $('#rc').classList.add('hide'); $('#rcKb').classList.add('hide'); $('#rcIn').blur(); }
 function rcCtl() { API.setDoc('_scrc', { on: true, at: Date.now(), w: RC.hq ? 1440 : 960, q: RC.hq ? 60 : 42 }).catch(() => { }); }
-function onScr(d) { if (!RC.open || !d || !d.d) return; $('#rcImg').src = 'data:image/jpeg;base64,' + d.d; $('#rcPh').classList.add('hide'); RC.last = Date.now(); RC.sw = d.sw; RC.sh = d.sh; rcStat(); }
+function onScr(d) { if (!RC.open || !d || !d.d) return; const first = !RC.sw; $('#rcImg').src = 'data:image/jpeg;base64,' + d.d; $('#rcPh').classList.add('hide'); RC.last = Date.now(); RC.sw = d.sw; RC.sh = d.sh; if (first) rcFit(); rcStat(); }
 function rcStat() { const s = $('#rcSt'); if (!RC.open) return; s.textContent = !RC.last ? (GW && GW.on ? 'دا يتصل…' : 'الحاسبة مطفية') : `آخر صورة قبل ${((Date.now() - RC.last) / 1000).toFixed(1)} ثانية`; }
 setInterval(rcStat, 1000);
 function rcSend(e) { e.s = ++RC.seq; RC.ev.push(e); if (RC.ev.length > 25) RC.ev.splice(0, RC.ev.length - 25); if (RC.sending) { RC.pend = true; return; } rcFlush(); }
 function rcFlush() { RC.sending = true; RC.pend = false; API.setDoc('_in', { ev: RC.ev.slice(), reset: RC.reset, at: Date.now() }).catch(() => { }).finally(() => { RC.sending = false; if (RC.pend) rcFlush(); }); }
 function rcXY(cx, cy) { const r = $('#rcImg').getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (cx - r.left) / r.width)), y: Math.min(1, Math.max(0, (cy - r.top) / r.height)) }; }
 (() => { const img = $('#rcImg'); let t0 = 0, p0 = null, lp = 0, moved = false, lastMove = 0;
-  img.addEventListener('pointerdown', e => { if (!RC.last) return; e.preventDefault(); t0 = Date.now(); p0 = { x: e.clientX, y: e.clientY }; moved = false;
+  img.addEventListener('pointerdown', e => { if (!RC.last || RC.mode === 'pad') return; e.preventDefault(); t0 = Date.now(); p0 = { x: e.clientX, y: e.clientY }; moved = false;
     if (RC.mode === 'drag') { img.setPointerCapture(e.pointerId); rcSend(Object.assign({ t: 'down', b: 'L' }, rcXY(e.clientX, e.clientY))); }
     else { clearTimeout(lp); lp = setTimeout(() => { if (!moved && p0) { rcSend(Object.assign({ t: 'click', b: 'R' }, rcXY(p0.x, p0.y))); p0 = null; sfx('tap'); } }, 550); } });
   img.addEventListener('pointermove', e => { if (!p0) return; if (Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 10) moved = true;
@@ -1420,10 +1437,29 @@ function rcXY(cx, cy) { const r = $('#rcImg').getBoundingClientRect(); return { 
   img.addEventListener('pointercancel', () => { clearTimeout(lp); p0 = null; });
   img.addEventListener('contextmenu', e => e.preventDefault()); })();
 $('#rcX').onclick = rcClose;
-$('#rcZ').onclick = () => { RC.zoom = RC.zoom === 1 ? 2 : RC.zoom === 2 ? 3 : 1; $('#rcImg').style.width = RC.zoom * 100 + '%'; $('#rcZ').classList.toggle('on', RC.zoom > 1); toast(RC.zoom > 1 ? `تكبير ${RC.zoom}x، اسحب بإصبعين حتى تتنقل` : 'بدون تكبير'); };
+$('#rcZ').onclick = () => { RC.zoom = RC.zoom === 1 ? 2 : RC.zoom === 2 ? 3 : 1; rcFit(); $('#rcZ').classList.toggle('on', RC.zoom > 1); toast(RC.zoom > 1 ? `تكبير ${RC.zoom}x، اسحب بإصبعين حتى تتنقل` : 'بدون تكبير'); };
 $('#rcHQ').onclick = () => { RC.hq = !RC.hq; $('#rcHQ').classList.toggle('on', RC.hq); rcCtl(); toast(RC.hq ? 'وضوح عالي (أبطأ شوية)' : 'وضوح عادي (أسرع)'); };
 $('#rcK').onclick = () => { const k = $('#rcKb'); k.classList.toggle('hide'); if (!k.classList.contains('hide')) $('#rcIn').focus(); else $('#rcIn').blur(); };
-$('#rcM').addEventListener('click', e => { const m = e.target.closest('[data-rm]'), s = e.target.closest('[data-rs]'); if (m) { RC.mode = m.dataset.rm; $$('#rcM [data-rm]').forEach(b => b.classList.toggle('on', b === m)); $('#rcImg').style.touchAction = RC.mode === 'drag' ? 'none' : 'pan-x pan-y'; } if (s) rcSend({ t: 'scroll', d: +s.dataset.rs }); });
+function rcMode(m) { RC.mode = m; $$('#rcM [data-rm]').forEach(b => b.classList.toggle('on', b.dataset.rm === m)); $('#rc').classList.toggle('pad', m === 'pad'); $('#rcImg').style.touchAction = m === 'drag' || m === 'pad' ? 'none' : 'pan-x pan-y'; $('#fsML').textContent = m === 'pad' ? 'ماوس باد' : 'لمس'; if (RC.hold && m !== 'pad') { RC.hold = false; rcSend({ t: 'upc', b: 'L' }); $('[data-phold]').classList.remove('on'); } }
+$('#rcM').addEventListener('click', e => { const m = e.target.closest('[data-rm]'), s = e.target.closest('[data-rs]'), pb = e.target.closest('[data-pb]'), ph = e.target.closest('[data-phold]');
+  if (m) { rcMode(m.dataset.rm); if (m.dataset.rm === 'pad') toast('حرّك إصبعك على الشاشة مثل لابتوب. كبسة = يسار، إصبعين = يمين، إصبعين وسحب = تمرير'); }
+  if (s) rcSend({ t: 'scroll', d: +s.dataset.rs }); if (pb) { RC.flushRel && RC.flushRel(); rcSend({ t: 'clickc', b: pb.dataset.pb }); sfx('tap'); }
+  if (ph) { RC.hold = !RC.hold; ph.classList.toggle('on', RC.hold); rcSend({ t: RC.hold ? 'downc' : 'upc', b: 'L' }); toast(RC.hold ? 'الزر اليسار ممسوك، حرّك حتى تسحب' : 'تركت الزر'); } });
+/* الماوس باد: الإصبع يحرك المؤشر نسبياً مثل لابتوب */
+(() => { const img = $('#rcImg'), P = { t0: 0, n: 0, mv: 0, x: 0, y: 0, ax: 0, ay: 0, sc: 0, lastTap: 0 };
+  const avg = T => { let x = 0, y = 0; for (const t of T) { x += t.clientX; y += t.clientY; } return { x: x / T.length, y: y / T.length }; };
+  img.addEventListener('touchstart', e => { if (RC.mode !== 'pad') return; e.preventDefault(); if (!P.n) { P.t0 = Date.now(); P.mv = 0; } P.n = Math.max(P.n, e.touches.length); const a = avg(e.touches); P.x = a.x; P.y = a.y; }, { passive: false });
+  img.addEventListener('touchmove', e => { if (RC.mode !== 'pad') return; e.preventDefault(); const a = avg(e.touches), dx = a.x - P.x, dy = a.y - P.y; P.x = a.x; P.y = a.y; P.mv += Math.abs(dx) + Math.abs(dy);
+    if (e.touches.length >= 2) { P.sc += dy; while (Math.abs(P.sc) > 28) { const d = P.sc > 0 ? 1 : -1; rcSend({ t: 'scroll', d }); P.sc -= d * 28; } return; }
+    const r = img.getBoundingClientRect(), k = (RC.sw || 1920) / (r.width || 1) * .9, sp = Math.hypot(dx, dy), acc = sp > 12 ? 1.8 : sp > 5 ? 1.3 : 1; P.ax += dx * k * acc; P.ay += dy * k * acc; }, { passive: false });
+  img.addEventListener('touchend', e => { if (RC.mode !== 'pad') return; e.preventDefault(); if (e.touches.length) { const a = avg(e.touches); P.x = a.x; P.y = a.y; return; }
+    if (Date.now() - P.t0 < 260 && P.mv < 12) { const now = Date.now(); RC.flushRel && RC.flushRel(); if (P.n >= 2) rcSend({ t: 'clickc', b: 'R' }); else { rcSend({ t: 'clickc', b: 'L' }); P.lastTap = now; } sfx('tap'); } P.n = 0; P.sc = 0; }, { passive: false });
+  const flush = () => { if (Math.abs(P.ax) >= 1 || Math.abs(P.ay) >= 1) { const dx = Math.round(P.ax), dy = Math.round(P.ay); P.ax -= dx; P.ay -= dy; rcSend({ t: 'rel', dx, dy }); } }; RC.flushRel = flush; setInterval(flush, 70); })();
+/* ملء الشاشة: الصورة تاخذ الشاشة كلها، وإذا لفّيت الموبايل تصير بالعرض */
+function rcFit() { const img = $('#rcImg'); if (!$('#rc').classList.contains('fs')) { img.style.width = RC.zoom * 100 + '%'; img.style.height = 'auto'; return; } const sw = RC.sw || 16, sh = RC.sh || 9, W = innerWidth, H = innerHeight - ($('#rcKb').classList.contains('hide') ? 0 : $('#rcKb').offsetHeight); const w = Math.min(W, H * sw / sh); img.style.width = Math.floor(w) + 'px'; img.style.height = 'auto'; }
+window.addEventListener('resize', () => { if (RC.open) setTimeout(rcFit, 120); });
+$('#rcFS').onclick = () => { $('#rc').classList.add('fs'); rcFit(); toast('لفّ الموبايل بالعرض حتى تكبر الشاشة'); };
+$('#rc').addEventListener('click', e => { if (e.target.closest('[data-fsx]')) { $('#rc').classList.remove('fs'); rcFit(); } if (e.target.closest('[data-fsm]')) { rcMode(RC.mode === 'pad' ? 'click' : 'pad'); toast(RC.mode === 'pad' ? 'ماوس باد' : 'لمس مباشر: تدوس على المكان نفسه'); } if (e.target.closest('[data-fsk]')) { $('#rcK').click(); setTimeout(rcFit, 300); } });
 $('#rcKb').addEventListener('click', e => { const k = e.target.closest('[data-vk]'); if (k) { rcSend({ t: 'vk', k: k.dataset.vk }); sfx('tap'); } });
 (() => { const inp = $('#rcIn'); let tmr = 0; const flush = () => { const v = inp.value; if (v) { rcSend({ t: 'text', v }); inp.value = ''; } };
   inp.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(flush, 450); });
@@ -1488,7 +1524,7 @@ function renderGold() { const box = $('#pg-gold'), tab = SUB.gold || 'price';
   const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const k = dayKey(d).slice(0, 7); months.push([MONTHS[d.getMonth()].split(' ')[0], T.filter(t => dayKey(new Date(t.at)).slice(0, 7) === k).reduce((a, t) => a + t.pnl, 0)]); }
   let eq = 0; const curve = T.slice().reverse().map(t => eq += t.pnl);
   h += `<div class="card br hero"><p>مجموع الربح والخسارة</p><div class="big num" style="color:${tot >= 0 ? 'var(--ok)' : 'var(--bad)'}">${tot >= 0 ? '+' : ''}${tot.toFixed(2)}$</div><p><span class="num">${T.length}</span> صفقة</p></div>
-  <button class="btn pri" data-gtrade style="width:100%;margin-top:10px"><svg class="ic"><use href="#i-plus"/></svg>سجّل صفقة</button>
+  <div class="row" style="margin-top:10px"><button class="btn pri" data-gtrade style="flex:1"><svg class="ic"><use href="#i-plus"/></svg>سجّل صفقة</button><button class="btn ghost" data-gmt5 style="flex:1"><svg class="ic"><use href="#i-cam"/></svg>من صورة MT5</button></div>
   ${T.length ? `<div class="tiles"><div class="card tile"><small>نسبة الربح</small><b class="num">${Math.round(W.length / T.length * 100)}%</b></div><div class="card tile"><small>معامل الربح</small><b class="num">${gl ? (gw / gl).toFixed(2) : '∞'}</b></div><div class="card tile"><small>متوسط الربح</small><b class="num" style="color:var(--ok)">${W.length ? '+' + (gw / W.length).toFixed(2) : 0}$</b></div><div class="card tile"><small>متوسط الخسارة</small><b class="num" style="color:var(--bad)">${L.length ? '-' + (gl / L.length).toFixed(2) : 0}$</b></div></div>
   ${curve.length > 1 ? `<div class="card chartc"><h4>منحنى الرصيد</h4>${lineSVG(curve, { id: 2, h: 110, zero: 1, c: tot >= 0 ? 'var(--ok)' : 'var(--bad)' })}</div>` : ''}
   <div class="card chartc"><h4>آخر 6 أشهر <small>بالدولار</small></h4>${pnBars(months)}</div>
@@ -1523,6 +1559,60 @@ document.addEventListener('click', async e => { const q = s => e.target.closest(
   if ((b = q('[data-tgtest]'))) { HUB.flush(); toast('دا يدز رسالة تجربة من الحاسبة…'); setTimeout(async () => { const r = await pcCmd('tgtest', {}, 20000); toast(r.ok ? 'وصلت الرسالة على تلگرام؟' : r.timeout ? 'الحاسبة ما ردّت' : 'ما وصلت، تأكد من التوكن ورقم المحادثة', r.ok ? 'ok' : 'bad'); }, 1500); return; }
   if ((b = q('[data-gtrade]'))) return tradeSheet();
   if ((b = q('[data-gedit]'))) return tradeSheet(HUB.get('trades', []).find(x => x.id === b.dataset.gedit)); });
+
+/* قراءة صفقات MT5 من نص الصورة */
+function mt5Parse(text) {
+  const NUM = /-?\d{1,3}(?:[ ,]\d{3})*\.\d{2,5}|-?\d+\.\d{2,5}/g, num = s => parseFloat(String(s).replace(/[ ,]/g, ''));
+  const TYPE = /\b(buy|sell|se[l1iI|]{2}|bu[yv])\b/i, DT = /(20\d\d)[.\-\/](\d\d)[.\-\/](\d\d)\s+(\d\d):(\d\d)(?::(\d\d))?/;
+  const lines = String(text).replace(/[«»—–]+/g, ' ').split(/\r?\n/).map(l => l.trim()).filter(Boolean), out = [];
+  const mk = (side, lot, pnl, prices, dt) => { if (!side || !lot || pnl == null || isNaN(pnl)) return null; let en = null, ex = null;
+    if (prices.length >= 2) { const [a, b] = prices.slice(-2), dir = side === 'buy' ? 1 : -1; const s1 = Math.sign((a - b) * dir), want = Math.sign(pnl); // a=close b=open (عربي) أو العكس
+      if (want && s1 && s1 !== want) { en = a; ex = b; } else { en = b; ex = a; } }
+    let at = Date.now(); if (dt) { const m = dt.match(DT); if (m) at = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime(); }
+    return { side, lot, en, ex, pnl: Math.round(pnl * 100) / 100, at, key: 'mt5:' + (dt || '') + '|' + lot + '|' + pnl }; };
+  const sideOf = s => /^b/i.test(s) ? 'buy' : 'sell';
+  // الطريقة الأولى: كل صفقة سطرين (النوع والربح، بعدين الأسعار والتاريخ)
+  for (let i = 0; i < lines.length; i++) { const L = lines[i], tm = L.match(TYPE); if (!tm || /balance|deposit/i.test(L)) continue;
+    const nums = (L.replace(DT, ' ').match(NUM) || []).map(num), side = sideOf(tm[1]); const lotM = L.slice(0).match(/\b(\d{1,3}\.\d{2})\b/g) || [];
+    let lot = null, pnl = null; const after = L.slice(L.search(TYPE) + tm[0].length).match(/\d{1,3}\.\d{2}/), before = L.slice(0, L.search(TYPE)).match(/(\d{1,3}\.\d{2})\s*$/);
+    lot = after && parseFloat(after[0]) < 100 ? parseFloat(after[0]) : before ? parseFloat(before[1]) : null;
+    const rest = nums.filter(n => n !== lot); pnl = rest.length ? rest[0] : null;
+    const nx = lines[i + 1] || '', dtm = nx.match(DT); const prices = (nx.replace(DT, ' ').match(NUM) || []).map(num).filter(n => n > 10);
+    const t = mk(side, lot, pnl, prices, dtm && dtm[0]); if (t) out.push(t); }
+  const nT = lines.filter(l => TYPE.test(l)).length; if (out.length && out.length >= nT * .6) return out; const first = out.splice(0);
+  // الطريقة الثانية: النص طالع بلوكات منفصلة، نربطهن بالترتيب
+  const types = [], prs = [], pls = [];
+  lines.forEach((L, i) => { const tm = L.match(TYPE); if (tm) { const lt = L.match(/\d{1,3}\.\d{2}/); types.push({ side: sideOf(tm[1]), lot: lt ? parseFloat(lt[0]) : null }); return; }
+    if (DT.test(L)) { const prev = lines[i - 1] && !TYPE.test(lines[i - 1]) && !DT.test(lines[i - 1]) ? (lines[i - 1].match(NUM) || []) : []; const own = L.replace(DT, ' ').match(NUM) || []; pls.push({ pnl: own.length ? num(own[0]) : prev.length === 1 ? num(prev[0]) : null, dt: L.match(DT)[0] }); return; }
+    const n = (L.match(NUM) || []).map(num).filter(x => x > 10); if (n.length >= 2) prs.push(n); });
+  types.forEach((t, k) => { const p = pls[k] || {}, t2 = mk(t.side, t.lot, p.pnl, prs[k] || [], p.dt); if (t2) out.push(t2); });
+  return out.length >= first.length ? out : first; }
+
+/* استيراد الصفقات من سكرين شوت MT5: نقرا الصورة بالموبايل نفسه (Tesseract) */
+let TESS = null;
+function loadTess() { if (window.Tesseract) return Promise.resolve(); if (TESS) return TESS; return TESS = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; sc.onload = res; sc.onerror = () => { TESS = null; rej(new Error('ما گدر يحمّل قارئ الصور، تأكد من النت')); }; document.head.appendChild(sc); }); }
+async function ocrPrep(file) { const url = URL.createObjectURL(file); const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  const sc = img.width < 1000 ? 2 : img.width > 2000 ? .6 : 1, c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data; let sum = 0; for (let i = 0; i < p.length; i += 16) sum += .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; const dark = sum / (p.length / 16) < 110;
+  for (let i = 0; i < p.length; i += 4) { let l = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; if (dark) l = 255 - l; const v = l < 170 ? 0 : 255; p[i] = p[i + 1] = p[i + 2] = v; } x.putImageData(d, 0, 0); return c; }
+async function mt5Import(files) { if (!files.length) return; const box = sheet('دا يقرا الصور…', '<div class="empty" id="ocrSt">دا يحمّل قارئ الصور (أول مرة ياخذ شوية)…</div>', null), st = () => box.querySelector('#ocrSt');
+  let all = [], raw = '';
+  try { await loadTess(); const w = await Tesseract.createWorker('eng', 1, { logger: m => { if (m.status === 'recognizing text' && st()) st().textContent = `دا يقرا الصورة… ${Math.round(m.progress * 100)}%`; } });
+    await w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+    for (let k = 0; k < files.length; k++) { if (st()) st().textContent = `دا يقرا الصورة ${k + 1} من ${files.length}…`; const c = await ocrPrep(files[k]); const { data } = await w.recognize(c); raw += data.text + '\n'; all = all.concat(mt5Parse(data.text)); }
+    await w.terminate(); } catch (e) { box.remove(); return toast((e && e.message) || 'ما گدر يقرا الصورة', 'bad'); }
+  box.remove(); const seen = new Set(HUB.get('trades', []).map(t => t.key).filter(Boolean)), uniq = []; const ks = new Set(); all.forEach(t => { if (!ks.has(t.key)) { ks.add(t.key); t.dup = seen.has(t.key); t.on = !t.dup; uniq.push(t); } });
+  const draw = () => { const on = uniq.filter(t => t.on), net = on.reduce((a, t) => a + t.pnl, 0);
+    return `${uniq.length ? `<p class="hint" style="margin-top:0">لگيت <span class="num">${uniq.length}</span> صفقة. شيل الصح من اللي ما تريده.</p><div class="ocrl">${uniq.map((t, i) => `<div class="pick ocr ${t.on ? 'on' : 'off'}" data-pk="${i}"><span class="ck"><svg class="ic"><use href="#i-ck"/></svg></span><span class="sd ${t.side}">${t.side === 'buy' ? 'شراء' : 'بيع'}</span><span class="jx"><b><span class="num">${t.lot}</span> لوت${t.en ? ` · <span class="num">${t.en}</span> ← <span class="num">${t.ex}</span>` : ''}</b><small>${dlabel(t.at)} <span class="num">${new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>${t.dup ? ' · مسجّلة قبل' : ''}</small></span><b class="num" style="color:${t.pnl >= 0 ? 'var(--ok)' : 'var(--bad)'}">${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2)}</b></div>`).join('')}</div>
+      <div class="card hero" style="padding:12px"><p>صافي المختارات (<span class="num">${on.length}</span>)</p><div class="big num" style="font-size:30px;color:${net >= 0 ? 'var(--ok)' : 'var(--bad)'}">${net >= 0 ? '+' : ''}${net.toFixed(2)}$</div></div>
+      <button class="btn pri" data-imp style="justify-content:center" ${on.length ? '' : 'disabled'}><svg class="ic"><use href="#i-ck"/></svg>سجّل <span class="num">${on.length}</span> صفقة</button>` : '<div class="empty">ما لگيت صفقات بالصورة. تأكد إنها من صفحة التاريخ ← صفقات بـ MT5 والأرقام واضحة.</div>'}
+      <button class="btn ghost sm" data-raw style="margin-top:8px">النص اللي انقرا</button><div class="ocrraw hide" id="ocrRaw">${esc(raw.trim())}</div>`; };
+  const d = sheet('صفقات من MT5', draw(), (b, close, bx) => { if (b.dataset.pk != null) { const t = uniq[+b.dataset.pk]; t.on = !t.on; bx.querySelector('.shc').innerHTML = '<h3>صفقات من MT5</h3>' + draw(); return; }
+    if (b.dataset.raw != null) { bx.querySelector('#ocrRaw').classList.toggle('hide'); return; }
+    if (b.dataset.imp != null) { const on = uniq.filter(t => t.on); const recs = on.map(t => ({ id: uid(), at: t.at, side: t.side, lot: t.lot, en: t.en || 0, ex: t.ex || 0, pnl: t.pnl, n: 'من MT5', key: t.key }));
+      HUB.set('trades', HUB.get('trades', []).filter(x => !recs.some(r => r.key === x.key)).concat(recs)); close(); sfx('ok'); const net = recs.reduce((a, t) => a + t.pnl, 0); toast(`انسجلت ${recs.length} صفقة، الصافي ${net >= 0 ? '+' : ''}${net.toFixed(2)}$`, 'ok'); SUB.gold = 'trades'; if (PG !== 'gold') go('gold'); else renderGold(); } }); }
+document.addEventListener('click', e => { if (e.target.closest('[data-gmt5]')) $('#mt5F').click(); });
+$('#mt5F').onchange = e => { const f = [...e.target.files]; e.target.value = ''; mt5Import(f); };
 
 /* ===== الجم: سجل التمارين + مؤقت الراحة + التطور ===== */
 const GLIB = { 'صدر': ['بنج بريس', 'بنج مائل', 'بنج نازل', 'تفتيح دمبل', 'كيبل كروس', 'ضغط'], 'ظهر': ['سحب أمامي', 'سحب أرضي', 'عقلة', 'ديدلفت', 'تي بار', 'دمبل رو'], 'أكتاف': ['ضغط أكتاف', 'رفرفة جانبي', 'رفرفة أمامي', 'رفرفة خلفي', 'شرگ'], 'باي': ['بار باي', 'دمبل باي', 'هامر', 'كيبل باي', 'باي تركيز'], 'تراي': ['كيبل تراي', 'فرنسي', 'ديبس', 'تراي خلف الراس', 'كيك باك'], 'رجل': ['سكوات', 'ليگ بريس', 'رفرفة رجل أمامي', 'رفرفة رجل خلفي', 'سمانة', 'لنجز', 'هاك سكوات'], 'بطن': ['كرنش', 'بلانك', 'رفع رجلين', 'كيبل كرنش'] };
