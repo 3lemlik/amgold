@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-9">
+<meta name="app-build" content="2026.12.02-10">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -771,7 +771,7 @@ function pcCmd(c, a, wait = 30000) { const id = Math.random().toString(36).slice
 /* ===== بيانات AM HUB: تنحفظ بالموبايل وتتزامن ويا Firebase ===== */
 const DEVID = LS.get('hub_dev', null) || (() => { const d = Math.random().toString(36).slice(2, 10); LS.set('hub_dev', d); return d; })();
 const HUB = { data: {}, dirty: {}, t: 0,
-  get(k, d) { if (!(k in this.data)) this.data[k] = LS.get('hub_' + k, d); return this.data[k]; },
+  get(k, d) { let v = this.data[k]; if (v == null) { v = LS.get('hub_' + k, null); if (v != null) this.data[k] = v; } return v == null ? d : v; },
   set(k, v) { this.data[k] = v; LS.set('hub_' + k, v); LS.set('hub_at_' + k, Date.now()); this.dirty[k] = 1; clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 700); },
   flush() { for (const k of Object.keys(this.dirty)) { delete this.dirty[k]; API.hubSet(k, { v: this.data[k], at: LS.get('hub_at_' + k, Date.now()), dev: DEVID }).catch(() => { this.dirty[k] = 1; }); } },
   remote(k, d) { if (!d || d.v === undefined) return; const mine = LS.get('hub_at_' + k, 0); if (d.at <= mine || this.dirty[k]) return; this.data[k] = d.v; LS.set('hub_' + k, d.v); LS.set('hub_at_' + k, d.at); if (typeof hubChanged === 'function') hubChanged(k); } };
