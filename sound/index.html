@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-11">
+<meta name="app-build" content="2026.12.02-12">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1524,7 +1524,7 @@ function renderGold() { const box = $('#pg-gold'), tab = SUB.gold || 'price';
   const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const k = dayKey(d).slice(0, 7); months.push([MONTHS[d.getMonth()].split(' ')[0], T.filter(t => dayKey(new Date(t.at)).slice(0, 7) === k).reduce((a, t) => a + t.pnl, 0)]); }
   let eq = 0; const curve = T.slice().reverse().map(t => eq += t.pnl);
   h += `<div class="card br hero"><p>مجموع الربح والخسارة</p><div class="big num" style="color:${tot >= 0 ? 'var(--ok)' : 'var(--bad)'}">${tot >= 0 ? '+' : ''}${tot.toFixed(2)}$</div><p><span class="num">${T.length}</span> صفقة</p></div>
-  <div class="row" style="margin-top:10px"><button class="btn pri" data-gtrade style="flex:1"><svg class="ic"><use href="#i-plus"/></svg>سجّل صفقة</button><button class="btn ghost" data-gmt5 style="flex:1"><svg class="ic"><use href="#i-cam"/></svg>من صورة MT5</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn pri" data-gtrade style="flex:1"><svg class="ic"><use href="#i-plus"/></svg>سجّل صفقة</button><button class="btn ghost" data-gmt5 style="flex:1"><svg class="ic"><use href="#i-cam"/></svg>من صورة MT5</button></div>${T.length ? `<button class="btn ghost del sm" data-gdelall style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg>احذف كل الصفقات</button>` : ''}
   ${T.length ? `<div class="tiles"><div class="card tile"><small>نسبة الربح</small><b class="num">${Math.round(W.length / T.length * 100)}%</b></div><div class="card tile"><small>معامل الربح</small><b class="num">${gl ? (gw / gl).toFixed(2) : '∞'}</b></div><div class="card tile"><small>متوسط الربح</small><b class="num" style="color:var(--ok)">${W.length ? '+' + (gw / W.length).toFixed(2) : 0}$</b></div><div class="card tile"><small>متوسط الخسارة</small><b class="num" style="color:var(--bad)">${L.length ? '-' + (gl / L.length).toFixed(2) : 0}$</b></div></div>
   ${curve.length > 1 ? `<div class="card chartc"><h4>منحنى الرصيد</h4>${lineSVG(curve, { id: 2, h: 110, zero: 1, c: tot >= 0 ? 'var(--ok)' : 'var(--bad)' })}</div>` : ''}
   <div class="card chartc"><h4>آخر 6 أشهر <small>بالدولار</small></h4>${pnBars(months)}</div>
@@ -1564,7 +1564,7 @@ document.addEventListener('click', async e => { const q = s => e.target.closest(
 function mt5Parse(text) {
   const NUM = /-?\d{1,3}(?:[ ,]\d{3})*\.\d{2,5}|-?\d+\.\d{2,5}/g, num = s => parseFloat(String(s).replace(/[ ,]/g, ''));
   const TYPE = /\b(buy|sell|se[l1iI|]{2}|bu[yv])\b/i, DT = /(20\d\d)[.\-\/](\d\d)[.\-\/](\d\d)\s+(\d\d):(\d\d)(?::(\d\d))?/;
-  const lines = String(text).replace(/[«»—–]+/g, ' ').split(/\r?\n/).map(l => l.trim()).filter(Boolean), out = [];
+  const lines = String(text).replace(/(^|[\s(])[—–−‒﹣－~_]\s?(?=\d)/gm, '$1-').replace(/(^|\s)-\s+(?=\d)/gm, '$1-').replace(/[«»—–]+/g, ' ').split(/\r?\n/).map(l => l.trim()).filter(Boolean), out = [];
   const mk = (side, lot, pnl, prices, dt) => { if (!side || !lot || pnl == null || isNaN(pnl)) return null; let en = null, ex = null;
     if (prices.length >= 2) { const [a, b] = prices.slice(-2), dir = side === 'buy' ? 1 : -1; const s1 = Math.sign((a - b) * dir), want = Math.sign(pnl); // a=close b=open (عربي) أو العكس
       if (want && s1 && s1 !== want) { en = a; ex = b; } else { en = b; ex = a; } }
@@ -1577,14 +1577,14 @@ function mt5Parse(text) {
     let lot = null, pnl = null; const after = L.slice(L.search(TYPE) + tm[0].length).match(/\d{1,3}\.\d{2}/), before = L.slice(0, L.search(TYPE)).match(/(\d{1,3}\.\d{2})\s*$/);
     lot = after && parseFloat(after[0]) < 100 ? parseFloat(after[0]) : before ? parseFloat(before[1]) : null;
     const rest = nums.filter(n => n !== lot); pnl = rest.length ? rest[0] : null;
-    const nx = lines[i + 1] || '', dtm = nx.match(DT); const prices = (nx.replace(DT, ' ').match(NUM) || []).map(num).filter(n => n > 10);
+    const nx = lines[i + 1] || '', dtm = nx.match(DT); const prices = (nx.replace(DT, ' ').match(NUM) || []).map(num).map(Math.abs).filter(n => n > 10);
     const t = mk(side, lot, pnl, prices, dtm && dtm[0]); if (t) out.push(t); }
   const nT = lines.filter(l => TYPE.test(l)).length; if (out.length && out.length >= nT * .6) return out; const first = out.splice(0);
   // الطريقة الثانية: النص طالع بلوكات منفصلة، نربطهن بالترتيب
   const types = [], prs = [], pls = [];
   lines.forEach((L, i) => { const tm = L.match(TYPE); if (tm) { const lt = L.match(/\d{1,3}\.\d{2}/); types.push({ side: sideOf(tm[1]), lot: lt ? parseFloat(lt[0]) : null }); return; }
     if (DT.test(L)) { const prev = lines[i - 1] && !TYPE.test(lines[i - 1]) && !DT.test(lines[i - 1]) ? (lines[i - 1].match(NUM) || []) : []; const own = L.replace(DT, ' ').match(NUM) || []; pls.push({ pnl: own.length ? num(own[0]) : prev.length === 1 ? num(prev[0]) : null, dt: L.match(DT)[0] }); return; }
-    const n = (L.match(NUM) || []).map(num).filter(x => x > 10); if (n.length >= 2) prs.push(n); });
+    const n = (L.match(NUM) || []).map(num).map(Math.abs).filter(x => x > 10); if (n.length >= 2) prs.push(n); });
   types.forEach((t, k) => { const p = pls[k] || {}, t2 = mk(t.side, t.lot, p.pnl, prs[k] || [], p.dt); if (t2) out.push(t2); });
   return out.length >= first.length ? out : first; }
 
@@ -1594,12 +1594,12 @@ function loadTess() { if (window.Tesseract) return Promise.resolve(); if (TESS) 
 async function ocrPrep(file) { const url = URL.createObjectURL(file); const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
   const sc = img.width < 1000 ? 2 : img.width > 2000 ? .6 : 1, c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
   const d = x.getImageData(0, 0, c.width, c.height), p = d.data; let sum = 0; for (let i = 0; i < p.length; i += 16) sum += .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; const dark = sum / (p.length / 16) < 110;
-  for (let i = 0; i < p.length; i += 4) { let l = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; if (dark) l = 255 - l; const v = l < 170 ? 0 : 255; p[i] = p[i + 1] = p[i + 2] = v; } x.putImageData(d, 0, 0); return c; }
+  const col = new Uint8ClampedArray(p); for (let i = 0; i < p.length; i += 4) { let l = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; if (dark) l = 255 - l; const v = l < 170 ? 0 : 255; p[i] = p[i + 1] = p[i + 2] = v; } x.putImageData(d, 0, 0); c.col = col; return c; }
 async function mt5Import(files) { if (!files.length) return; const box = sheet('دا يقرا الصور…', '<div class="empty" id="ocrSt">دا يحمّل قارئ الصور (أول مرة ياخذ شوية)…</div>', null), st = () => box.querySelector('#ocrSt');
   let all = [], raw = '';
   try { await loadTess(); const w = await Tesseract.createWorker('eng', 1, { logger: m => { if (m.status === 'recognizing text' && st()) st().textContent = `دا يقرا الصورة… ${Math.round(m.progress * 100)}%`; } });
     await w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
-    for (let k = 0; k < files.length; k++) { if (st()) st().textContent = `دا يقرا الصورة ${k + 1} من ${files.length}…`; const c = await ocrPrep(files[k]); const { data } = await w.recognize(c); raw += data.text + '\n'; all = all.concat(mt5Parse(data.text)); }
+    for (let k = 0; k < files.length; k++) { if (st()) st().textContent = `دا يقرا الصورة ${k + 1} من ${files.length}…`; const c = await ocrPrep(files[k]); const { data } = await w.recognize(c); raw += data.text + '\n'; all = all.concat(colorSign(mt5Parse(data.text), data, c)); }
     await w.terminate(); } catch (e) { box.remove(); return toast((e && e.message) || 'ما گدر يقرا الصورة', 'bad'); }
   box.remove(); const seen = new Set(HUB.get('trades', []).map(t => t.key).filter(Boolean)), uniq = []; const ks = new Set(); all.forEach(t => { if (!ks.has(t.key)) { ks.add(t.key); t.dup = seen.has(t.key); t.on = !t.dup; uniq.push(t); } });
   const draw = () => { const on = uniq.filter(t => t.on), net = on.reduce((a, t) => a + t.pnl, 0);
@@ -1613,6 +1613,20 @@ async function mt5Import(files) { if (!files.length) return; const box = sheet('
       HUB.set('trades', HUB.get('trades', []).filter(x => !recs.some(r => r.key === x.key)).concat(recs)); close(); sfx('ok'); const net = recs.reduce((a, t) => a + t.pnl, 0); toast(`انسجلت ${recs.length} صفقة، الصافي ${net >= 0 ? '+' : ''}${net.toFixed(2)}$`, 'ok'); SUB.gold = 'trades'; if (PG !== 'gold') go('gold'); else renderGold(); } }); }
 document.addEventListener('click', e => { if (e.target.closest('[data-gmt5]')) $('#mt5F').click(); });
 $('#mt5F').onchange = e => { const f = [...e.target.files]; e.target.value = ''; mt5Import(f); };
+
+/* لون الربح بالصورة هو الحكم: أحمر = خسارة، أزرق أو أخضر = ربح (حتى لو علامة الناقص ما انقرت) */
+function ocrWords(data) { if (data.words && data.words.length) return data.words; const W = []; (data.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => (l.words || []).forEach(w => W.push(w))))); if (!W.length) (data.lines || []).forEach(l => (l.words || []).forEach(w => W.push(w))); return W; }
+function wordTone(c, bb) { const col = c.col, W = c.width; if (!col || !bb) return 0; let red = 0, blue = 0, green = 0; const x0 = Math.max(0, bb.x0 | 0), x1 = Math.min(W - 1, bb.x1 | 0), y0 = Math.max(0, bb.y0 | 0), y1 = Math.min(c.height - 1, bb.y1 | 0);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = (y * W + x) * 4, r = col[i], g = col[i + 1], b = col[i + 2]; if (r > g + 60 && r > b + 50) red++; else if (b > r + 50 && b > g + 10) blue++; else if (g > r + 40 && g > b + 20) green++; }
+  const pos = blue + green; if (red > 6 && red > pos * 1.5) return -1; if (pos > 6 && pos > red * 1.5) return 1; return 0; }
+function colorSign(trades, data, c) { const words = ocrWords(data); let from = 0;
+  trades.forEach(t => { const v = Math.abs(t.pnl).toFixed(2); let hit = -1;
+    for (let k = from; k < words.length; k++) { const tx = String(words[k].text || '').replace(/[ ,]/g, ''); if (tx.replace(/^[^\d]+/, '') === v || tx.endsWith(v)) { hit = k; break; } }
+    if (hit < 0) return; from = hit + 1; const tone = wordTone(c, words[hit].bbox); if (!tone) return; const np = tone * Math.abs(t.pnl);
+    if (np !== t.pnl) { t.pnl = np; t.key = t.key.replace(/\|[^|]*$/, '|' + Math.abs(np)); const dir = t.side === 'buy' ? 1 : -1; if (t.en != null && t.ex != null && Math.sign((t.ex - t.en) * dir) !== Math.sign(np)) { const z = t.en; t.en = t.ex; t.ex = z; } } else t.key = t.key.replace(/\|[^|]*$/, '|' + Math.abs(np)); });
+  trades.forEach(t => { t.key = t.key.replace(/\|-?([\d.]+)$/, '|$1'); }); return trades; }
+
+document.addEventListener('click', e => { if (!e.target.closest('[data-gdelall]')) return; const n = HUB.get('trades', []).length; if (!n || !confirm(`تحذف كل الصفقات (${n})؟ ما ترجع بعدين.`)) return; HUB.set('trades', []); toast('انحذفت كل الصفقات'); renderGold(); });
 
 /* ===== الجم: سجل التمارين + مؤقت الراحة + التطور ===== */
 const GLIB = { 'صدر': ['بنج بريس', 'بنج مائل', 'بنج نازل', 'تفتيح دمبل', 'كيبل كروس', 'ضغط'], 'ظهر': ['سحب أمامي', 'سحب أرضي', 'عقلة', 'ديدلفت', 'تي بار', 'دمبل رو'], 'أكتاف': ['ضغط أكتاف', 'رفرفة جانبي', 'رفرفة أمامي', 'رفرفة خلفي', 'شرگ'], 'باي': ['بار باي', 'دمبل باي', 'هامر', 'كيبل باي', 'باي تركيز'], 'تراي': ['كيبل تراي', 'فرنسي', 'ديبس', 'تراي خلف الراس', 'كيك باك'], 'رجل': ['سكوات', 'ليگ بريس', 'رفرفة رجل أمامي', 'رفرفة رجل خلفي', 'سمانة', 'لنجز', 'هاك سكوات'], 'بطن': ['كرنش', 'بلانك', 'رفع رجلين', 'كيبل كرنش'] };
