@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-12">
+<meta name="app-build" content="2026.12.02-13">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -483,6 +483,41 @@ input{font:inherit;color:inherit}
 .ocr{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
 .ocr.off{opacity:.45}.ocr .jx b{font-size:13px;font-weight:500}.ocr>b{font-size:14px;flex:none}
 .ocrraw{font:11px/1.5 "JetBrains Mono";white-space:pre-wrap;direction:ltr;text-align:left;color:var(--dim);max-height:200px;overflow:auto;background:var(--panel2);border-radius:10px;padding:8px;margin-top:6px;-webkit-user-select:text;user-select:text}
+
+.calsum{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);margin-bottom:12px}
+.calsum>div{flex:1}.calsum small{display:block;font-size:11.5px;color:var(--dim)}.calsum b{font:700 19px "JetBrains Mono"}
+.calw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px}.calw span{text-align:center;font-size:10.5px;color:var(--faint)}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cd{min-height:62px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;padding:5px 4px;min-width:0;text-align:right;position:relative}
+.cd.e{background:none;border-color:transparent}
+.cd b{font-size:12px;color:var(--faint);font-weight:500}
+.cd small{display:flex;align-items:center;justify-content:flex-start;gap:2px;font-size:9.5px;color:var(--dim);margin-top:auto;direction:ltr}.cd small .ic{width:9px;height:9px}
+.cd em{font-style:normal;font-size:10px;font-weight:700;direction:ltr;text-align:left;overflow:hidden;white-space:nowrap}
+.cd.win{background:rgba(60,207,130,.08);border-color:rgba(60,207,130,.3)}.cd.win em{color:var(--ok)}.cd.win b{color:var(--ink)}
+.cd.loss{background:rgba(242,89,106,.08);border-color:rgba(242,89,106,.3)}.cd.loss em{color:var(--bad)}.cd.loss b{color:var(--ink)}
+.cd.now{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.wks{display:flex;flex-direction:column;gap:6px}
+.wk{padding:11px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.wkh{display:flex;justify-content:space-between;align-items:center}.wkh b{font:700 14px Alexandria}.wkh small{font-size:11.5px;color:var(--dim)}
+.wkb{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--dim)}.wkb b{font-size:14px;color:var(--ink)}
+
+.cal{padding:12px;margin-top:12px}
+.calh{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}.calh>b{font:700 15px Alexandria}.calh .icb{width:34px;height:34px}.calh .icb:disabled{opacity:.3}.calh .chip{height:30px}
+.calt{font-size:12px;color:var(--dim);white-space:nowrap}.calt b{font-size:13px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cdw{text-align:center;font-size:11px;color:var(--faint);padding:2px 0 4px}
+.cd{height:60px;width:100%;box-sizing:border-box;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;padding:4px 4px 3px;min-width:0;overflow:hidden;text-align:right}
+.cd.e{background:none;border:0}.cd.we:not(.has){opacity:.5}
+.cd .cdn{font-size:11px;color:var(--dim);line-height:1}.cd.has .cdn{color:var(--ink);font-weight:700}
+.cd.td{border-color:var(--acc)}
+.cdc{display:flex;align-items:center;gap:2px;font-size:9px;color:var(--dim);justify-content:center;direction:ltr}.cdc .ic{width:9px;height:9px}
+.cd b{font-size:9.5px;line-height:1.1;direction:ltr;text-align:center;letter-spacing:-.4px;overflow:hidden;white-space:nowrap}
+.cd.has{cursor:pointer}.cd.has:active{transform:scale(.95)}
+@media(min-width:420px){.cd b{font-size:11px}.cdc{font-size:10px}.cd .cdn{font-size:12.5px}}
+.wks{display:flex;flex-direction:column;gap:8px}
+.wk{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.wk>div:first-child{display:flex;justify-content:space-between;align-items:center}.wk b{font:700 14px Alexandria}.wk small{font-size:11.5px;color:var(--faint)}
+.wkv{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}.wkv b{font-size:14px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1510,7 +1545,7 @@ function lineSVG(v, o = {}) { if (!v || v.length < 2) return ''; const W = 340, 
   const zero = o.zero != null && mn < 0 && mx > 0 ? `<line x1="0" x2="${W}" y1="${(pad + (1 - (0 - mn) / r) * (H - pad * 2)).toFixed(1)}" y2="${(pad + (1 - (0 - mn) / r) * (H - pad * 2)).toFixed(1)}" stroke="rgba(255,255,255,.15)" stroke-dasharray="4 4"/>` : '';
   return `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="lg${o.id || 0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>${zero}<path d="${d} L${pts[pts.length - 1][0].toFixed(1)} ${H} L${W} ${H}Z" fill="url(#lg${o.id || 0})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"><animate attributeName="stroke-dasharray" from="0 2000" to="2000 0" dur=".9s" fill="freeze"/></path></svg>`; }
 function renderGold() { const box = $('#pg-gold'), tab = SUB.gold || 'price';
-  let h = phead('GOLD ── XAU/USD', 'الذهب', `<a class="icb" href="../" target="_blank" rel="noopener" aria-label="شارت FX ALI"><svg class="ic"><use href="#i-chart"/></svg></a>`) + tabs('gold', [['price', 'السعر والتنبيهات'], ['trades', 'صفقاتي']], tab);
+  let h = phead('GOLD ── XAU/USD', 'الذهب', `<a class="icb" href="../" target="_blank" rel="noopener" aria-label="شارت FX ALI"><svg class="ic"><use href="#i-chart"/></svg></a>`) + tabs('gold', [['price', 'السعر'], ['trades', 'صفقاتي'], ['cal', 'التقويم']], tab);
   if (tab === 'price') { const G = HUB.get('gold', { alerts: [], tg: {} }), A = (G.alerts || []).slice().sort((a, b) => b.p - a.p);
     h += `<div class="card br pricec"><small>XAU/USD · عقد Binance</small><div class="big num" id="gP">${GOLD.p ? GOLD.p.toFixed(2) : '…'}</div><div class="num" id="gC" style="color:${GOLD.ch >= 0 ? 'var(--ok)' : 'var(--bad)'}">${GOLD.p ? (GOLD.ch >= 0 ? '+' : '') + GOLD.ch.toFixed(2) + '%' : ''}</div><small id="gHL">${GOLD.p ? `أعلى <span class="num">${GOLD.h.toFixed(2)}</span> · أوطى <span class="num">${GOLD.l.toFixed(2)}</span>` : ''}</small><div id="gSpark" class="spark"></div><small class="hint" style="margin:0">آخر 24 ساعة</small></div>
     <div class="sec"><h2>التنبيهات</h2><span class="sp"></span><button class="btn pri sm" data-galert><svg class="ic"><use href="#i-plus"/></svg>تنبيه</button></div>
@@ -1518,6 +1553,7 @@ function renderGold() { const box = $('#pg-gold'), tab = SUB.gold || 'price';
     <div class="card mod"><h4><svg class="ic"><use href="#i-bell"/></svg>التنبيه على تلگرام ${G.tg && G.tg.token ? '<span class="pill ok">مربوط</span>' : ''}</h4><p class="hint" style="margin-top:0">الحاسبة تراقب السعر وتدزلك رسالة على تلگرام حتى لو التطبيق مسدود. سوّي بوت من <span dir="ltr">@BotFather</span>، وخذ التوكن، وابدي محادثة ويا البوت، وخذ رقم المحادثة من <span dir="ltr">@userinfobot</span>.</p>
     <input class="inp" id="tgTok" placeholder="Bot token" dir="ltr" value="${esc((G.tg || {}).token || '')}" style="margin-bottom:8px"><input class="inp" id="tgChat" placeholder="Chat ID" dir="ltr" inputmode="numeric" value="${esc((G.tg || {}).chat || '')}"><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-tgsave style="flex:1">احفظ</button><button class="btn ghost sm" data-tgtest style="flex:1">جرّب رسالة</button></div></div>`;
     box.innerHTML = h; goldKl().then(k => { const e = $('#gSpark'); if (e && k) e.innerHTML = lineSVG(k, { id: 1, h: 100 }); }); return; }
+  if (tab === 'cal') { box.innerHTML = h + calHTML(); return; }
   // صفقاتي
   const T = HUB.get('trades', []).slice().sort((a, b) => b.at - a.at), tot = T.reduce((a, t) => a + t.pnl, 0), W = T.filter(t => t.pnl > 0), L = T.filter(t => t.pnl < 0);
   const gw = W.reduce((a, t) => a + t.pnl, 0), gl = -L.reduce((a, t) => a + t.pnl, 0);
@@ -1526,6 +1562,7 @@ function renderGold() { const box = $('#pg-gold'), tab = SUB.gold || 'price';
   h += `<div class="card br hero"><p>مجموع الربح والخسارة</p><div class="big num" style="color:${tot >= 0 ? 'var(--ok)' : 'var(--bad)'}">${tot >= 0 ? '+' : ''}${tot.toFixed(2)}$</div><p><span class="num">${T.length}</span> صفقة</p></div>
   <div class="row" style="margin-top:10px"><button class="btn pri" data-gtrade style="flex:1"><svg class="ic"><use href="#i-plus"/></svg>سجّل صفقة</button><button class="btn ghost" data-gmt5 style="flex:1"><svg class="ic"><use href="#i-cam"/></svg>من صورة MT5</button></div>${T.length ? `<button class="btn ghost del sm" data-gdelall style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-trash"/></svg>احذف كل الصفقات</button>` : ''}
   ${T.length ? `<div class="tiles"><div class="card tile"><small>نسبة الربح</small><b class="num">${Math.round(W.length / T.length * 100)}%</b></div><div class="card tile"><small>معامل الربح</small><b class="num">${gl ? (gw / gl).toFixed(2) : '∞'}</b></div><div class="card tile"><small>متوسط الربح</small><b class="num" style="color:var(--ok)">${W.length ? '+' + (gw / W.length).toFixed(2) : 0}$</b></div><div class="card tile"><small>متوسط الخسارة</small><b class="num" style="color:var(--bad)">${L.length ? '-' + (gl / L.length).toFixed(2) : 0}$</b></div></div>
+  ${pnlCal(T)}
   ${curve.length > 1 ? `<div class="card chartc"><h4>منحنى الرصيد</h4>${lineSVG(curve, { id: 2, h: 110, zero: 1, c: tot >= 0 ? 'var(--ok)' : 'var(--bad)' })}</div>` : ''}
   <div class="card chartc"><h4>آخر 6 أشهر <small>بالدولار</small></h4>${pnBars(months)}</div>
   <div class="sec"><h2>الصفقات</h2></div><div class="trl">${T.map(t => `<button class="trd" data-gedit="${t.id}"><span class="sd ${t.side}">${t.side === 'buy' ? 'شراء' : 'بيع'}</span><span class="jx"><b><span class="num">${t.lot}</span> لوت · <span class="num">${t.en}</span> ← <span class="num">${t.ex}</span></b><small>${dlabel(t.at)}${t.n ? ' · ' + esc(t.n) : ''}</small></span><b class="num" style="color:${t.pnl >= 0 ? 'var(--ok)' : 'var(--bad)'}">${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2)}$</b></button>`).join('')}</div>` : '<div class="empty">سجّل صفقاتك وتطلعلك نسبة الربح ومنحنى الرصيد وأرباح كل شهر.</div>'}`;
@@ -1627,6 +1664,46 @@ function colorSign(trades, data, c) { const words = ocrWords(data); let from = 0
   trades.forEach(t => { t.key = t.key.replace(/\|-?([\d.]+)$/, '|$1'); }); return trades; }
 
 document.addEventListener('click', e => { if (!e.target.closest('[data-gdelall]')) return; const n = HUB.get('trades', []).length; if (!n || !confirm(`تحذف كل الصفقات (${n})؟ ما ترجع بعدين.`)) return; HUB.set('trades', []); toast('انحذفت كل الصفقات'); renderGold(); });
+
+/* تقويم الأرباح: كل يوم شكد صفقة وشكد ربح، وملخص كل أسبوع */
+const WNAMES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+const money2 = v => (v >= 0 ? '+' : '-') + (Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1) + 'k' : Math.abs(v).toFixed(2));
+function calHTML() { const off = SUB.gcal || 0, d0 = new Date(); d0.setDate(1); d0.setHours(0, 0, 0, 0); d0.setMonth(d0.getMonth() + off); const y = d0.getFullYear(), m = d0.getMonth(), nd = new Date(y, m + 1, 0).getDate();
+  const byDay = {}; HUB.get('trades', []).forEach(t => { const d = new Date(t.at); if (d.getFullYear() !== y || d.getMonth() !== m) return; const k = d.getDate(); (byDay[k] = byDay[k] || { n: 0, p: 0 }); byDay[k].n++; byDay[k].p += t.pnl; });
+  const days = Object.keys(byDay).length, tot = Object.values(byDay).reduce((a, x) => a + x.p, 0), first = new Date(y, m, 1).getDay(), today = new Date();
+  let cells = ''; for (let i = 0; i < first; i++) cells += '<div class="cd e"></div>';
+  for (let k = 1; k <= nd; k++) { const x = byDay[k], isT = today.getFullYear() === y && today.getMonth() === m && today.getDate() === k;
+    cells += `<button class="cd ${x ? (x.p >= 0 ? 'win' : 'loss') : ''} ${isT ? 'now' : ''}" ${x ? `data-gday="${y}-${m}-${k}"` : ''}><b class="num">${k}</b>${x ? `<small class="num"><svg class="ic"><use href="#i-retry"/></svg>${x.n}</small><em class="num">${money2(x.p)}</em>` : ''}</button>`; }
+  const weeks = []; let start = 1 - first; while (start <= nd) { const a = Math.max(1, start), b = Math.min(nd, start + 6); let p = 0, n = 0; for (let k = a; k <= b; k++) if (byDay[k]) { p += byDay[k].p; n++; } weeks.push({ a, b, p, n }); start += 7; }
+  return `<div class="mnav"><button class="icb" data-gcal="-1" aria-label="الشهر اللي قبله"><svg class="ic"><use href="#i-back"/></svg></button><b>${MONTHS[m]} <span class="num">${y}</span></b><button class="icb" data-gcal="1" aria-label="الشهر اللي بعده"><svg class="ic" style="transform:scaleX(-1)"><use href="#i-back"/></svg></button></div>
+  <div class="calsum"><div><small>الربح والخسارة</small><b class="num" style="color:${tot >= 0 ? 'var(--ok)' : 'var(--bad)'}">${tot >= 0 ? '+' : ''}${tot.toFixed(2)}$</b></div><div><small>أيام التداول</small><b class="num">${days}</b></div>${off ? '<button class="btn ghost sm" data-gcal="0">هالشهر</button>' : ''}</div>
+  <div class="calw">${DAYS.map(d => `<span>${d.replace('ال', '').slice(0, 3)}</span>`).join('')}</div><div class="calg">${cells}</div>
+  <div class="sec"><h2>ملخص الأسابيع</h2></div><div class="wks">${weeks.map((w, i) => `<div class="wk"><div class="wkh"><b>الأسبوع ${WNAMES[i]}</b><small class="num">${w.a}-${w.b} ${MONTHS[m].split(' ').pop()}</small></div>${w.n ? `<div class="wkb"><span>الربح <b class="num" style="color:${w.p >= 0 ? 'var(--ok)' : 'var(--bad)'}">${w.p >= 0 ? '+' : ''}${w.p.toFixed(2)}$</b></span><span>الأيام <b class="num">${w.n}</b></span></div>` : '<div class="wkb"><span style="color:var(--faint)">ماكو صفقات</span></div>'}</div>`).join('')}</div>`; }
+document.addEventListener('click', e => { const q = s => e.target.closest(s); let b;
+  if ((b = q('[data-gcal]'))) { const v = +b.dataset.gcal; SUB.gcal = v ? (SUB.gcal || 0) + v : 0; SUB.gold = 'cal'; renderGold(); return; }
+  if ((b = q('[data-gday]'))) { const [y, m, d] = b.dataset.gday.split('-').map(Number); const T = HUB.get('trades', []).filter(t => { const x = new Date(t.at); return x.getFullYear() === y && x.getMonth() === m && x.getDate() === d; }).sort((a, c) => a.at - c.at), tot = T.reduce((a, t) => a + t.pnl, 0);
+    sheet(`${DAYS[new Date(y, m, d).getDay()]} ${d} ${MONTHS[m]}`, `<div class="card hero" style="padding:12px;margin-bottom:8px"><p><span class="num">${T.length}</span> صفقة</p><div class="big num" style="font-size:30px;color:${tot >= 0 ? 'var(--ok)' : 'var(--bad)'}">${tot >= 0 ? '+' : ''}${tot.toFixed(2)}$</div></div><div class="trl">${T.map(t => `<button class="trd" data-gedit="${t.id}"><span class="sd ${t.side}">${t.side === 'buy' ? 'شراء' : 'بيع'}</span><span class="jx"><b><span class="num">${t.lot}</span> لوت${t.en ? ` · <span class="num">${t.en}</span> ← <span class="num">${t.ex}</span>` : ''}</b><small class="num">${new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</small></span><b class="num" style="color:${t.pnl >= 0 ? 'var(--ok)' : 'var(--bad)'}">${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2)}$</b></button>`).join('')}</div>`, (x, close) => { if (x.dataset.gedit) close(); }); } });
+
+/* تقويم الأرباح: كل يوم شكد صفقة وشكد ربح، وملخص كل أسبوع */
+const WEEKN = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+const moneyS = v => { const a = Math.abs(v), s = v < 0 ? '-' : ''; return s + '$' + (a >= 10000 ? Math.round(a / 1000) + 'k' : a >= 1000 ? (a / 1000).toFixed(1) + 'k' : a >= 100 ? a.toFixed(0) : a.toFixed(2)); };
+const money$ = v => (v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(2);
+function pnlCal(T) { const off = SUB.calOff || 0, d0 = new Date(); d0.setDate(1); d0.setHours(0, 0, 0, 0); d0.setMonth(d0.getMonth() - off);
+  const y = d0.getFullYear(), m = d0.getMonth(), days = new Date(y, m + 1, 0).getDate(), start = d0.getDay(), byDay = {};
+  T.forEach(t => { const d = new Date(t.at); if (d.getFullYear() === y && d.getMonth() === m) { const k = d.getDate(); (byDay[k] = byDay[k] || { n: 0, p: 0 }); byDay[k].n++; byDay[k].p += t.pnl; } });
+  const mp = Object.values(byDay).reduce((a, x) => a + x.p, 0), md = Object.keys(byDay).length, today = new Date(), isCur = today.getFullYear() === y && today.getMonth() === m;
+  let cells = ''; for (let i = 0; i < start; i++) cells += '<div class="cd e"></div>';
+  for (let k = 1; k <= days; k++) { const x = byDay[k], wd = (start + k - 1) % 7; cells += `<button class="cd ${x ? 'has' : ''} ${isCur && k === today.getDate() ? 'td' : ''} ${wd === 6 || wd === 0 ? 'we' : ''}" ${x ? `data-calday="${k}"` : ''}><span class="cdn num">${k}</span>${x ? `<span class="cdc num">${x.n}<svg class="ic"><use href="#i-shuf"/></svg></span><b class="num" style="color:${x.p >= 0 ? 'var(--ok)' : 'var(--bad)'}">${moneyS(x.p)}</b>` : ''}</button>`; }
+  const weeks = []; let wk = 0, first = 1; while (first <= days) { const last = Math.min(days, first + (6 - ((start + first - 1) % 7))); let p = 0, n = 0; for (let k = first; k <= last; k++) if (byDay[k]) { p += byDay[k].p; n++; } weeks.push({ i: wk++, a: first, b: last, p, n }); first = last + 1; }
+  const mn = MONTHS[m];
+  return `<div class="card cal"><div class="calh"><button class="icb" data-caloff="1" aria-label="الشهر اللي قبله"><svg class="ic"><use href="#i-back"/></svg></button><b>${mn} <span class="num">${y}</span></b><button class="icb" data-caloff="-1" ${off ? '' : 'disabled'} aria-label="الشهر اللي بعده"><svg class="ic" style="transform:scaleX(-1)"><use href="#i-back"/></svg></button>${off ? '<button class="chip" data-caloff="0">هسه</button>' : ''}<span class="sp"></span><span class="calt">الربح <b class="num" style="color:${mp >= 0 ? 'var(--ok)' : 'var(--bad)'}">${money$(mp)}</b> · أيام <b class="num">${md}</b></span></div>
+  <div class="calg">${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(d => `<div class="cdw">${d}</div>`).join('')}${cells}</div></div>
+  <div class="sec"><h2>ملخص الأسابيع</h2></div><div class="wks">${weeks.map(w => `<div class="wk"><div><b>الأسبوع ${WEEKN[w.i]}</b><small><span class="num">${w.a}</span> - <span class="num">${w.b}</span> ${mn}</small></div>${w.n ? `<div class="wkv"><span>الربح <b class="num" style="color:${w.p >= 0 ? 'var(--ok)' : 'var(--bad)'}">${money$(w.p)}</b></span><span>أيام <b class="num">${w.n}</b></span></div>` : '<div class="wkv"><span style="color:var(--faint)">ماكو صفقات</span></div>'}</div>`).join('')}</div>`; }
+document.addEventListener('click', e => { const q = s => e.target.closest(s); let b;
+  if ((b = q('[data-caloff]'))) { const v = +b.dataset.caloff; SUB.calOff = v ? Math.max(0, (SUB.calOff || 0) + v) : 0; renderGold(); return; }
+  if ((b = q('[data-calday]'))) { const off = SUB.calOff || 0, d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - off); const k = +b.dataset.calday;
+    const L = HUB.get('trades', []).filter(t => { const d = new Date(t.at); return d.getFullYear() === d0.getFullYear() && d.getMonth() === d0.getMonth() && d.getDate() === k; }).sort((a, c) => a.at - c.at), net = L.reduce((a, t) => a + t.pnl, 0);
+    sheet(`${k} ${MONTHS[d0.getMonth()]}`, `<div class="card hero" style="padding:12px;margin-bottom:8px"><p><span class="num">${L.length}</span> صفقة</p><div class="big num" style="font-size:30px;color:${net >= 0 ? 'var(--ok)' : 'var(--bad)'}">${money$(net)}</div></div>` + L.map(t => `<button class="trd" data-gedit="${t.id}"><span class="sd ${t.side}">${t.side === 'buy' ? 'شراء' : 'بيع'}</span><span class="jx"><b><span class="num">${t.lot}</span> لوت · <span class="num">${t.en}</span> ← <span class="num">${t.ex}</span></b><small class="num">${new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</small></span><b class="num" style="color:${t.pnl >= 0 ? 'var(--ok)' : 'var(--bad)'}">${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2)}</b></button>`).join(''), (x, close) => { if (x.dataset.gedit) close(); }); } });
 
 /* ===== الجم: سجل التمارين + مؤقت الراحة + التطور ===== */
 const GLIB = { 'صدر': ['بنج بريس', 'بنج مائل', 'بنج نازل', 'تفتيح دمبل', 'كيبل كروس', 'ضغط'], 'ظهر': ['سحب أمامي', 'سحب أرضي', 'عقلة', 'ديدلفت', 'تي بار', 'دمبل رو'], 'أكتاف': ['ضغط أكتاف', 'رفرفة جانبي', 'رفرفة أمامي', 'رفرفة خلفي', 'شرگ'], 'باي': ['بار باي', 'دمبل باي', 'هامر', 'كيبل باي', 'باي تركيز'], 'تراي': ['كيبل تراي', 'فرنسي', 'ديبس', 'تراي خلف الراس', 'كيك باك'], 'رجل': ['سكوات', 'ليگ بريس', 'رفرفة رجل أمامي', 'رفرفة رجل خلفي', 'سمانة', 'لنجز', 'هاك سكوات'], 'بطن': ['كرنش', 'بلانك', 'رفع رجلين', 'كيبل كرنش'] };
