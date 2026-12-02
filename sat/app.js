@@ -7,10 +7,13 @@ const pad = n => String(n).padStart(2, '0');
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const MON = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-const hm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const RI = x => '\u2067' + x + '\u2069';
+const h12 = (h, m) => { const ap = h < 12 ? 'ص' : 'م', hh = h % 12 || 12; return RI(`${hh}:${pad(m)} ${ap}`); };
+const hm = t => { const d = new Date(t); return h12(d.getHours(), d.getMinutes()); };
+const t12 = s => { const [h, m] = String(s || '00:00').split(':').map(Number); return h12(h, m); };
 const dfmt = t => { const d = new Date(t), n = new Date(); if (dayKey(t) === dayKey(n)) return 'اليوم ' + hm(t); const y = new Date(n); y.setDate(y.getDate() - 1); if (dayKey(t) === dayKey(y)) return 'أمس ' + hm(t); return `${d.getDate()} ${MON[d.getMonth()]} ${hm(t)}`; };
 const since = t => { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'الآن'; if (m < 60) return `منذ ${m} دقيقة`; const h = Math.round(m / 60); if (h < 24) return `منذ ${h} ساعة`; return `منذ ${Math.round(h / 24)} يوم`; };
-const durTxt = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} س ${m % 60} د` : `${m} د`; };
+const durTxt = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return RI(h ? `${h} س و${m % 60} د` : `${m} د`); };
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('');
 const fmtN = n => Math.round(n || 0).toLocaleString('en-US');
 let toastT; function toast(m, k = '') { const t = $('#toast'); t.textContent = m; t.className = 'show ' + k; clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2800); }

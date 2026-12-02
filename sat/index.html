@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0253AC">
+<meta name="app-build" content="2026.12.02-3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="صدى الوتد">
@@ -23,6 +24,8 @@
 <script src="desk.js"></script>
 <script src="tech.js"></script>
 <script>['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
-boot(); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+boot(); /* تحديث تلقائي: إذا نزلت نسخة جديدة يتحدث النظام وحده */
+var BUILD=document.querySelector('meta[name=app-build]').content;function chkUpd(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="app-build" content="([^"]+)"/);if(m&&m[1]!==BUILD){if(document.querySelector('.mdl,.drw-wrap,.lb')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){window.__upd=1;return}location.reload()}}).catch(function(){})}setInterval(chkUpd,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chkUpd()});document.addEventListener('click',function(){if(window.__upd&&!document.querySelector('.mdl,.drw-wrap,.lb'))setTimeout(chkUpd,500)});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
