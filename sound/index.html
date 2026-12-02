@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-1">
+<meta name="app-build" content="2026.12.02-2">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -208,7 +208,7 @@ if (!DEMO) {
     add: url => C.add({ url, st: 'new', at: Date.now() }),
     retry: id => C.doc(id).update({ st: 'new', pr: 0, msg: '' }),
     cancel: async id => { const s = await C.doc(id).collection('c').get(); await Promise.all(s.docs.map(d => d.ref.delete())); await C.doc(id).delete(); },
-    watch(cb, gw) { return C.onSnapshot(s => { const J = []; s.docs.forEach(d => { if (d.id === '_gw') gw(d.data()); else J.push(Object.assign({ id: d.id }, d.data())); }); cb(J.sort((a, b) => b.at - a.at)); }, e => toast('ما گدرنا نوصل للبيانات: ' + (e.code || ''), 'bad')); },
+    watch(cb, gw) { return C.onSnapshot({ includeMetadataChanges: false }, s => { const J = []; s.docs.forEach(d => { if (d.id === '_gw') gw(d.data()); else J.push(Object.assign({ id: d.id }, d.data())); }); cb(J.sort((a, b) => b.at - a.at)); }, e => { const perm = /permission/i.test(e.code || ''); const p = $('#pc'); p.className = 'pc'; p.querySelector('span').textContent = perm ? 'لازم تنشر قواعد Firebase' : 'ماكو اتصال'; toast(perm ? 'Firebase رافض: انشر القواعد الجديدة بمشروع amgold' : 'ما گدرنا نوصل للبيانات', 'bad'); }); },
     async fetch(j, prog) { const parts = []; for (let i = 0; i < j.n; i++) { const d = await C.doc(j.id).collection('c').doc(String(i)).get(); parts.push(d.data().d); prog(Math.round((i + 1) / j.n * 100)); } return parts.join(''); }
   };
 } else {
@@ -235,15 +235,19 @@ async function grab(j) {
     await API.cancel(j.id); await loadLib(); toast('صار بمكتبتك: ' + (j.title || ''), 'ok');
   } catch (e) { j.dl = 0; renderJobs(); toast('ما نزل للموبايل، يرجع يحاول', 'bad'); }
 }
-function gwTick(d) { GW = { at: d.at, busy: d.busy, on: Date.now() - (d.at || 0) < 60000 }; renderGW(); }
-let lastGW = null; setInterval(() => { if (lastGW) gwTick(lastGW); }, 10000);
+// الحاسبة شغّالة إذا النبض مالها تغيّر خلال آخر دقيقة (نقيس بساعة الموبايل حتى لو ساعة الحاسبة مو مضبوطة)
+let gwSeen = 0, gwKey = '';
+function gwTick(d, fresh) { const k = (d.at || 0) + '|' + (d.n || 0);
+  if (fresh && k !== gwKey) { if (gwKey || Math.abs(Date.now() - (d.at || 0)) < 600000) gwSeen = Date.now(); gwKey = k; }
+  GW = { at: d.at, busy: d.busy, on: Date.now() - gwSeen < 65000 }; renderGW(); }
+let lastGW = null; setInterval(() => { if (lastGW) gwTick(lastGW, false); else renderGW(); }, 10000);
 
 /* ===== الدخول ===== */
 API.auth.onAuthStateChanged(u => { if (u && u.email === ADMIN) start(); else { $('#login').classList.remove('hide'); setTimeout(() => $('#pw').focus(), 200); } });
 $('#lgF').onsubmit = async e => { e.preventDefault(); const pw = $('#pw').value.trim(); if (!pw) return; $('#lgB').disabled = true; $('#lgM').textContent = 'لحظة…';
   try { await API.login(pw); if (DEMO) start(); } catch (x) { $('#lgB').disabled = false; $('#lgM').textContent = x.code === 'auth/network-request-failed' ? 'ماكو انترنت' : 'الرمز غلط'; $('#lgM').style.color = 'var(--bad)'; const i = $('#pw'); i.classList.remove('err'); void i.offsetWidth; i.classList.add('err'); } };
 let started = false;
-function start() { if (started) return; started = true; $('#login').classList.add('hide'); $('#app').classList.remove('hide'); loadLib(); API.watch(onJobs, d => { lastGW = d; gwTick(d); }); }
+function start() { if (started) return; started = true; $('#login').classList.add('hide'); $('#app').classList.remove('hide'); loadLib(); API.watch(onJobs, d => { lastGW = d; gwTick(d, true); }); }
 
 /* ===== إضافة رابط ===== */
 async function addURL() { const u = $('#url').value.trim(); if (!vid(u)) { toast('هذا مو رابط يوتيوب', 'bad'); $('#url').focus(); return; }
