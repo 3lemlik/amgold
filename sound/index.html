@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.02-2">
+<meta name="app-build" content="2026.12.02-3">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -160,7 +160,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
   <div class="pctl"><button id="prv" aria-label="السابق"><svg class="ic"><use href="#i-next"/></svg></button><button class="pp" id="pp" aria-label="تشغيل"><svg class="ic"><use href="#i-play"/></svg></button><button id="nxt" aria-label="التالي"><svg class="ic"><use href="#i-prev"/></svg></button></div></div>
   <div class="seek"><span class="num" id="cur">0:00</span><input type="range" id="sk" min="0" max="1000" value="0"><span class="num" id="tot">0:00</span></div>
 </div></div>
-<audio id="au" preload="metadata" playsinline></audio>
+<audio id="au" preload="auto" playsinline></audio>
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -266,13 +266,21 @@ function play(t) { if (!t) return; CUR = t; if (objURL) URL.revokeObjectURL(objU
   renderLib(); }
 const idx = () => LIB.findIndex(x => CUR && x.id === CUR.id);
 const step = d => { if (!LIB.length) return; const i = idx(); play(LIB[(i + d + LIB.length) % LIB.length]); };
-$('#pp').onclick = () => au.paused ? au.play() : au.pause(); $('#nxt').onclick = () => step(1); $('#prv').onclick = () => au.currentTime > 3 ? (au.currentTime = 0) : step(-1);
-const syncPP = () => { $('#pp use').setAttribute('href', au.paused ? '#i-play' : '#i-pause'); renderLib(); };
+$('#pp').onclick = () => au.paused ? resume() : au.pause(); $('#nxt').onclick = () => step(1); $('#prv').onclick = () => au.currentTime > 3 ? seekTo(0) : step(-1);
+const syncPP = () => { $('#pp use').setAttribute('href', au.paused ? '#i-play' : '#i-pause'); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = au.paused ? 'paused' : 'playing'; posState(); renderLib(); };
+/* المدة: إذا الملف ما يعطي مدة صحيحة نستعمل مدة اليوتيوب */
+const durOf = () => (isFinite(au.duration) && au.duration > 0) ? au.duration : ((CUR && CUR.dur) || 0);
+function posState() { try { const d = durOf(); if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && d) navigator.mediaSession.setPositionState({ duration: d, position: Math.min(au.currentTime || 0, d), playbackRate: 1 }); } catch (e) { } }
+/* تقديم: إذا جان شغال يرجع يكمل بعد التقديم */
+function seekTo(t) { const wasOn = !au.paused; const d = durOf(); t = Math.max(0, d ? Math.min(t, d - .3) : t); try { au.currentTime = t; } catch (e) { } if (wasOn) { const go = () => { au.removeEventListener('seeked', go); au.play().catch(() => revive(t)); }; au.addEventListener('seeked', go); setTimeout(() => { if (au.paused && wasOn) au.play().catch(() => revive(t)); }, 1500); } posState(); }
+/* تشغيل من جديد: إذا الآيفون نيّم الصوت نعيد تحميله من نفس المكان */
+function revive(t) { if (!CUR) return; const at = t != null ? t : (au.currentTime || 0); if (objURL) URL.revokeObjectURL(objURL); objURL = URL.createObjectURL(CUR.blob); au.src = objURL; const on = () => { au.removeEventListener('loadedmetadata', on); try { au.currentTime = at; } catch (e) { } au.play().catch(() => { }); }; au.addEventListener('loadedmetadata', on); au.load(); }
+function resume() { if (!CUR) return; const t = au.currentTime; const p = au.play(); if (p && p.catch) p.catch(() => revive(t)); setTimeout(() => { if (au.paused && CUR) revive(t); }, 1200); }
 au.onplay = syncPP; au.onpause = syncPP; au.onended = () => step(1);
-au.ontimeupdate = () => { if (sk.dragging) return; const p = au.duration ? au.currentTime / au.duration : 0; sk.value = p * 1000; sk.style.setProperty('--p', p * 100 + '%'); $('#cur').textContent = tm(au.currentTime); $('#tot').textContent = tm(au.duration || (CUR && CUR.dur)); };
+au.ontimeupdate = () => { if (sk.dragging) return; const D = durOf(), p = D ? Math.min(1, au.currentTime / D) : 0; sk.value = p * 1000; sk.style.setProperty('--p', p * 100 + '%'); $('#cur').textContent = tm(au.currentTime); $('#tot').textContent = tm(D); };
 const sk = $('#sk'); sk.oninput = () => { sk.dragging = true; sk.style.setProperty('--p', sk.value / 10 + '%'); $('#cur').textContent = tm(sk.value / 1000 * (au.duration || 0)); };
-sk.onchange = () => { if (au.duration) au.currentTime = sk.value / 1000 * au.duration; sk.dragging = false; };
-if ('mediaSession' in navigator) { const ms = navigator.mediaSession; ms.setActionHandler('play', () => au.play()); ms.setActionHandler('pause', () => au.pause()); ms.setActionHandler('nexttrack', () => step(1)); ms.setActionHandler('previoustrack', () => step(-1)); try { ms.setActionHandler('seekto', e => { au.currentTime = e.seekTime; }); } catch (e) { } }
+sk.onchange = () => { const d = durOf(); if (d) seekTo(sk.value / 1000 * d); sk.dragging = false; };
+if ('mediaSession' in navigator) { const ms = navigator.mediaSession; ms.setActionHandler('play', () => resume()); ms.setActionHandler('pause', () => au.pause()); try { ms.setActionHandler('stop', () => au.pause()); } catch (e) { } try { ms.setActionHandler('seekbackward', e => seekTo(au.currentTime - (e.seekOffset || 10))); ms.setActionHandler('seekforward', e => seekTo(au.currentTime + (e.seekOffset || 10))); } catch (e) { } ms.setActionHandler('nexttrack', () => step(1)); ms.setActionHandler('previoustrack', () => step(-1)); try { ms.setActionHandler('seekto', e => seekTo(e.seekTime)); } catch (e) { } }
 
 /* ===== كبسات المكتبة والشغلات ===== */
 document.addEventListener('click', async e => {
@@ -296,7 +304,7 @@ function a2dl(t) { const u = URL.createObjectURL(t.blob), a = document.createEle
 /* ===== PWA + التحديث التلقائي ===== */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 const BUILD = document.querySelector('meta[name=app-build]').content;
-async function chkUpd() { try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }), s = await r.text(), m = s.match(/name="app-build" content="([^"]+)"/); if (m && m[1] !== BUILD && au.paused) location.reload(); } catch (e) { } }
+async function chkUpd() { try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }), s = await r.text(), m = s.match(/name="app-build" content="([^"]+)"/); if (m && m[1] !== BUILD && au.paused && !CUR) location.reload(); } catch (e) { } }
 setInterval(chkUpd, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) chkUpd(); });
 </script>
 </body>
