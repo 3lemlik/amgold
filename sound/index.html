@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="app-build" content="2026.12.10-1">
+<meta name="app-build" content="2026.12.10-2">
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -375,8 +375,13 @@ input{font:inherit;color:inherit}
 .app span{font-size:11.5px;color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ttl{display:flex;gap:10px;overflow-x:auto;padding:2px 0 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ttl::-webkit-scrollbar{display:none}
 .tti{flex:0 0 104px;height:184px;border-radius:14px;overflow:hidden;position:relative;background:var(--panel2);border:1px solid var(--line2);scroll-snap-align:start;padding:0}
-.tti video{width:100%;height:100%;object-fit:cover;pointer-events:none;display:block}
-.tti span{position:absolute;inset:auto 0 0 0;padding:18px 7px 7px;font-size:11px;line-height:1.35;color:#fff;text-align:start;background:linear-gradient(transparent,rgba(0,0,0,.78));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tti video,.tti img{width:100%;height:100%;object-fit:cover;pointer-events:none;display:block}
+.tti .ttc{position:absolute;top:6px;inset-inline-start:6px;display:flex;align-items:center;gap:3px;padding:3px 6px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px}.tti .ttc .ic{width:13px;height:13px}
+.tti .tts{position:absolute;top:6px;inset-inline-end:6px;font-style:normal;font-size:10px;padding:2px 6px;border-radius:7px;background:rgba(0,0,0,.55);color:#fff}
+.smcar{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.smcar::-webkit-scrollbar{display:none}
+.smcar>*{flex:0 0 100%;width:100%;max-height:54vh;object-fit:contain;background:#000;border-radius:12px;scroll-snap-align:center;display:block}
+.smcn{text-align:center;font-size:12px;color:var(--dim);margin:-2px 0 8px}
+.tti>span{position:absolute;inset:auto 0 0 0;padding:18px 7px 7px;font-size:11px;line-height:1.35;color:#fff;text-align:start;background:linear-gradient(transparent,rgba(0,0,0,.78));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tti:active{transform:scale(.96)}
 .upr{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);margin-top:4px}
 .upr>.ic{color:var(--dim)}.upr .bar{margin-top:4px}
@@ -579,7 +584,8 @@ input{font:inherit;color:inherit}
 <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h8M8 7h4"/></symbol>
 <symbol id="i-hand" viewBox="0 0 24 24"><path d="M3 12l4-4 4 2 3-3 7 7-4 4-3-1-2 2-3-1-2-2z"/><path d="M11 10l4 4"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol>
-<symbol id="i-clip" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z" fill="currentColor"/></symbol>
+<symbol id="i-img2" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="14" rx="2.5"/><path d="M3 7v12a2 2 0 002 2h12"/></symbol>
+<symbol id="i-reel" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z" fill="currentColor"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 011-1h5l2 2h9a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1z"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a1 1 0 00-1 1v14a1 1 0 001 1h12a1 1 0 001-1V6a1 1 0 00-1-1h-2"/></symbol>
@@ -618,7 +624,7 @@ input{font:inherit;color:inherit}
   <section class="pg on" id="pg-dash"></section>
   <section class="pg" id="pg-lib">
         <div id="jobsW" class="hide"><div class="sec"><h2>دا يتحضّر</h2><small class="num" id="jobsN"></small></div><div class="jobs" id="jobs"></div></div>
-        <div id="ttW" class="hide"><div class="sec"><h2>مقاطع تيك توك</h2><small class="num" id="ttN"></small></div><div class="ttl" id="ttL"></div></div>
+        <div id="ttW" class="hide"><div class="sec"><h2>تيك توك وانستا</h2><small class="num" id="ttN"></small></div><div class="ttl" id="ttL"></div></div>
     <div class="sec"><h2>مكتبتي</h2><small class="num" id="libN"></small></div>
     <div class="chips" id="sortC"></div>
     <input class="srch" id="q" placeholder="دوّر بالمكتبة">
@@ -679,9 +685,9 @@ input{font:inherit;color:inherit}
 <div id="addSh" class="hide"><div class="shc add">
   <div class="eye">NEW ── LINK</div>
   <div class="sec" style="margin:0 0 12px"><h2 style="font:800 21px/1.35 Alexandria" id="addH">الصق الرابط</h2><span class="sp"></span><button class="icb" id="addX" aria-label="سد"><svg class="ic"><use href="#i-x"/></svg></button></div>
-  <div class="row"><input class="url" id="url" type="url" inputmode="url" placeholder="رابط يوتيوب أو تيك توك" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" id="paste" aria-label="لصق"><svg class="ic"><use href="#i-paste"/></svg></button></div>
+  <div class="row"><input class="url" id="url" type="url" inputmode="url" placeholder="رابط يوتيوب أو تيك توك أو انستا" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" id="paste" aria-label="لصق"><svg class="ic"><use href="#i-paste"/></svg></button></div>
   <button class="btn pri go" id="goB"><svg class="ic"><use href="#i-down"/></svg><span id="goT">حوّله لصوت</span></button>
-  <div class="hint" id="addHint">يوتيوب: مقطع لو قائمة كاملة، تنزل صوت لمكتبتك. تيك توك: ينزل الفيديو بدون العلامة المائية، وتحفظه بالصور حتى تنشره ستوري.</div>
+  <div class="hint" id="addHint">يوتيوب: مقطع لو قائمة كاملة، تنزل صوت لمكتبتك. تيك توك وانستا: الفيديو ينزل بدون علامة مائية، ومنشورات الصور تنزل صورها كلهن، وتحفظها بالصور حتى تنشرها ستوري.</div>
 </div></div>
 
 <div id="trim" class="hide"><div class="trc">
@@ -723,7 +729,7 @@ const ADMIN = 'aligold@amnet.com';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const vid = u => { const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/); return m ? m[1] : null; };
-const ttu = u => { const m = String(u).match(/https?:\/\/(?:[\w-]+\.)*tiktok\.com\/[^\s]+/i); return m ? m[0] : null; };
+const smu = u => { let m = String(u).match(/https?:\/\/(?:[\w-]+\.)*tiktok\.com\/[^\s]+/i); if (m) return { u: m[0], m: 'tt' }; m = String(u).match(/https?:\/\/(?:www\.)?(?:instagram\.com|instagr\.am)\/(?:[\w.]+\/)?(?:p|reels?|tv|share)\/[^\s]+/i); return m ? { u: m[0], m: 'ig' } : null; }, ttu = u => smu(u);
 const lid = u => { const m = String(u).match(/[?&]list=([\w-]+)/); return m && !/^(RD|UL|LL|WL)/.test(m[1]) ? m[1] : null; };
 const thumb = id => id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : '';
 const bigArt = id => id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
@@ -795,6 +801,7 @@ if (!DEMO) {
       for (let i = 0; i < n; i += 4) { const b = db.batch(); for (let j = i; j < Math.min(n, i + 4); j++) b.set(ref.collection('c').doc(String(j)), { d: b64.slice(j * 700000, (j + 1) * 700000) }); await b.commit(); prog(Math.round(Math.min(n, i + 4) / n * 100)); }
       await ref.update({ st: 'upl' }); return ref.id; },
     watch(cb) { return C.onSnapshot({ includeMetadataChanges: false }, s => { const J = []; s.docs.forEach(d => { if (d.id.startsWith('_')) onSpecial(d.id, d.data()); else J.push(Object.assign({ id: d.id }, d.data())); }); cb(J.sort((a, b) => b.at - a.at)); }, e => { const perm = /permission/i.test(e.code || ''); const p = $('#pc'); p.className = 'pc'; p.querySelector('span').textContent = perm ? 'لازم تنشر قواعد Firebase' : 'ماكو اتصال'; toast(perm ? 'Firebase رافض: انشر القواعد الجديدة بمشروع amgold' : 'ما گدرنا نوصل للبيانات', 'bad'); }); },
+    async fetchK(id, k, n, prog) { const parts = []; for (let i = 0; i < n; i++) { const d = await C.doc(id).collection('c').doc(k + '_' + i).get(); parts.push(d.data().d); prog(i + 1); } return parts.join(''); },
     async fetch(j, prog) { const parts = []; for (let i = 0; i < j.n; i++) { const d = await C.doc(j.id).collection('c').doc(String(i)).get(); parts.push(d.data().d); prog(Math.round((i + 1) / j.n * 100)); } return parts.join(''); }
   };
 } else {
@@ -808,7 +815,7 @@ if (!DEMO) {
   setInterval(beat, 5000);
   const job = (url, extra = {}) => { const j = Object.assign({ id: 'j' + Date.now() + Math.random().toString(36).slice(2, 5), url, st: 'new', at: Date.now() }, extra); L.unshift(j); push();
     setTimeout(() => { if (j.mode === 'pl') { const ids = ['aaaaaaaaaa1', 'aaaaaaaaaa2', 'aaaaaaaaaa3']; j.st = 'pl'; j.title = 'قائمة تجريبية'; j.vids = ids; ids.forEach(v => job('https://youtu.be/' + v, { pl: j.id })); push(); return; }
-      if (j.mode === 'tt') { j.st = 'work'; j.msg = 'دا ينزّل المقطع'; j.title = 'مقطع تجريبي من تيك توك #ستوري'; j.by = 'ali.malik'; push(); setTimeout(() => { j.st = 'done'; j.n = 1; j.mime = 'video/mp4'; j.ext = 'mp4'; j.name = 'مقطع تجريبي.mp4'; push(); }, 900); return; }
+      if (j.mode === 'tt' || j.mode === 'ig') { j.st = 'work'; j.msg = 'دا ينزّل'; j.title = /p\//.test(j.url) ? 'صور من البحر' : 'مقطع تجريبي #ستوري'; j.by = 'ali.malik'; push(); setTimeout(() => { j.st = 'done'; j.items = /p\//.test(j.url) ? [0, 1, 2].map(i => ({ k: 'i' + i, n: 1, mime: 'image/jpeg', name: 'صورة ' + (i + 1) + '.jpg' })) : [{ k: 'v', n: 1, mime: 'video/mp4', name: 'مقطع.mp4' }]; push(); }, 900); return; }
       j.st = 'work'; j.msg = 'دا ينزّل الصوت'; j.title = j.title || ('مقطع تجريبي ' + L.length); j.by = ['قناة تجريبية', 'قناة الطرب', 'بودكاست'][L.length % 3]; j.dur = j.ss != null ? j.to - j.ss : 14; let p = 0; G.busy = true; G.cur = { id: j.id, title: j.title, pr: 0 };
       const iv = setInterval(() => { p += 25; j.pr = p; if (G.cur) G.cur.pr = p; push(); if (p >= 100) { clearInterval(iv); j.st = 'done'; j.n = 1; j.mime = 'audio/wav'; j.ext = 'wav'; G.busy = false; G.cur = null; push(); } }, 250); }, 500); };
   const RES = []; const res = r => { RES.unshift(r); onRes({ list: RES.slice(0, 8) }); };
@@ -824,6 +831,7 @@ if (!DEMO) {
     hubSet: async () => { }, setDoc: async (id, o) => { if (id === '_scrc') { clearInterval(scrIv); if (o.on) { const f = () => onScr({ d: fakeShot(), sw: 1920, sh: 1080, w: 960, h: 540, n: Date.now(), at: Date.now() }); f(); scrIv = setInterval(f, 1500); } } },
     async upload(file, prog) { prog(100); const j = { id: 'u' + Date.now(), kind: 'up', st: 'upl', name: file.name, size: file.size, at: Date.now() }; L.unshift(j); push(); setTimeout(() => { j.st = 'upd'; j.path = 'C:\\Users\\Ali\\Downloads\\AM HUB\\' + file.name; push(); }, 900); return j.id; },
     watch(cb) { cbJ = cb; beat(); push(); },
+    fetchK: async (id, k, n, prog) => { prog(n); return (window.DEMO_MEDIA && DEMO_MEDIA[k]) || btoa('x'); },
     fetch: async (j, prog) => { prog(100); return j.kind === 'file' ? btoa('demo file from PC') : wav(j.dur || 14); } };
 }
 /* أوامر للحاسبة: ترجع وعد بالنتيجة */
@@ -849,7 +857,7 @@ async function onJobs(J) {
     if (j.kind === 'up' && (j.st === 'upd' || j.st === 'uperr')) { busyDL.add(j.id); toast(j.st === 'upd' ? `وصل للحاسبة: ${j.name}` : `ما وصل: ${j.msg || ''}`, j.st === 'upd' ? 'ok' : 'bad'); if (j.st === 'upd') sfx('ok'); API.cancel(j.id).catch(() => { }).finally(() => busyDL.delete(j.id)); } }
   if (PG === 'pc') renderPCLive();
   for (const j of JOBS) {
-    if (j.st === 'done' && !busyDL.has(j.id)) { busyDL.add(j.id); (j.mode === 'tt' ? grabTT(j) : grab(j)).finally(() => busyDL.delete(j.id)); }
+    if (j.st === 'done' && !busyDL.has(j.id)) { busyDL.add(j.id); (j.mode === 'tt' || j.mode === 'ig' ? grabTT(j) : grab(j)).finally(() => busyDL.delete(j.id)); }
     if (j.st === 'pl' && !busyDL.has(j.id)) { busyDL.add(j.id); gotPlaylist(j); }
   }
   if (LV && LV.t === 'pl') renderLists();
@@ -867,11 +875,16 @@ async function grab(j) {
   } catch (e) { j.dl = 0; renderJobs(); toast('ما نزل للموبايل، يرجع يحاول', 'bad'); }
 }
 async function grabTT(j) {
-  try { j.dl = 1; renderJobs(); const b64 = await API.fetch(j, p => { j.dl = Math.max(1, p); renderJobs(); });
-    const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    const id = 'tt' + j.id, mime = j.mime || 'video/mp4';
-    await IDB.put({ id, name: j.name || 'tiktok.mp4', title: j.title || 'مقطع تيك توك', by: j.by || '', mime, size: u.length, blob: new Blob([u], { type: mime }), at: Date.now(), tt: 1 }, 'f'); await API.cancel(j.id);
-    sfx('ok'); toast('وصل مقطع التيك توك', 'ok'); renderFiles(); renderTT(); if (document.visibilityState === 'visible' && !document.querySelector('.sh, #addSh:not(.hide)')) fileView(id);
+  try { j.dl = 1; renderJobs(); const toBlob = (b64, mime) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime }); };
+    const its = j.items || [{ k: null, n: j.n, mime: j.mime || 'video/mp4', name: j.name || 'tiktok.mp4' }], g = 'tt' + j.id, tot = its.reduce((a, x) => a + x.n, 0); let got = 0, first = null;
+    const recs = [];
+    for (const [i, x] of its.entries()) { const b64 = x.k == null ? await API.fetch(j, p => { j.dl = Math.max(1, p); renderJobs(); }) : await API.fetchK(j.id, x.k, x.n, c => { j.dl = Math.max(1, Math.round((got + c) / tot * 100)); renderJobs(); });
+      got += x.n; const blob = toBlob(b64, x.mime);
+      recs.push({ id: g + '_' + i, g, i, gn: its.length, name: x.name, title: j.title || '', by: j.by || '', src: j.mode || 'tt', mime: x.mime, size: blob.size, blob, at: Date.now() - i, tt: 1 }); }
+    for (const r of recs) await IDB.put(r, 'f'); first = recs[0].id; await API.cancel(j.id);
+    const nv = recs.filter(r => /^video/.test(r.mime)).length, ni = recs.length - nv;
+    sfx('ok'); toast(nv && !ni ? (nv > 1 ? `وصلن ${nv} مقاطع` : 'وصل المقطع') : ni && !nv ? (ni > 1 ? `وصلن ${ni} صور` : 'وصلت الصورة') : `وصل ${recs.length} ملف`, 'ok'); renderFiles(); renderTT();
+    if (document.visibilityState === 'visible' && !document.querySelector('.sh, #addSh:not(.hide)')) fileView(first);
   } catch (e) { j.dl = 0; renderJobs(); toast('ما نزل للموبايل، يرجع يحاول', 'bad'); }
 }
 function gotPlaylist(j) {
@@ -883,8 +896,8 @@ function gotPlaylist(j) {
 function renderJobs() {
   const J = JOBS.filter(j => j.st !== 'pl'); $('#jobsW').classList.toggle('hide', !J.length); $('#jobsN').textContent = J.length ? J.length : '';
   $('#jobs').innerHTML = J.map(j => { const st = j.st === 'new' ? (GW && GW.on ? 'بالدور، الحاسبة راح تبديه' : 'ينتظر الحاسبة تشتغل') : j.st === 'work' ? (j.msg || 'دا يشتغل') : j.st === 'done' ? (j.dl ? 'دا ينزل للموبايل…' : 'جاهز') : j.msg || 'صار خلل';
-    const ic = j.mode === 'tt' ? `<div class="th" style="display:grid;place-items:center;color:var(--acc)"><svg class="ic"><use href="#i-clip"/></svg></div>` : j.mode === 'pl' ? `<div class="th" style="display:grid;place-items:center;color:var(--acc)"><svg class="ic"><use href="#i-list"/></svg></div>` : `<div class="th" style="background-image:url('${thumb(vid(j.url))}')">${j.ss != null ? '<b class="cb"><svg class="ic"><use href="#i-cut"/></svg></b>' : ''}</div>`;
-    return `<div class="card job ${j.st}">${ic}<div class="jx"><b dir="auto">${esc(j.title || (j.mode === 'pl' ? 'قائمة تشغيل' : j.mode === 'tt' ? 'مقطع تيك توك' : j.url))}</b><small><span class="t">${esc(st)}</span></small>${j.st === 'work' || j.dl ? `<div class="bar"><i style="width:${j.dl ? j.dl : j.pr || 3}%"></i></div>` : ''}</div>${j.st === 'err' ? `<button class="tb" data-retry="${j.id}" aria-label="إعادة"><svg class="ic"><use href="#i-retry"/></svg></button>` : ''}<button class="tb n" data-cancel="${j.id}" aria-label="إلغاء"><svg class="ic"><use href="#i-x"/></svg></button></div>`; }).join('');
+    const ic = j.mode === 'tt' || j.mode === 'ig' ? `<div class="th" style="display:grid;place-items:center;color:var(--acc)"><svg class="ic"><use href="#i-reel"/></svg></div>` : j.mode === 'pl' ? `<div class="th" style="display:grid;place-items:center;color:var(--acc)"><svg class="ic"><use href="#i-list"/></svg></div>` : `<div class="th" style="background-image:url('${thumb(vid(j.url))}')">${j.ss != null ? '<b class="cb"><svg class="ic"><use href="#i-cut"/></svg></b>' : ''}</div>`;
+    return `<div class="card job ${j.st}">${ic}<div class="jx"><b dir="auto">${esc(j.title || (j.mode === 'pl' ? 'قائمة تشغيل' : j.mode === 'tt' ? 'من التيك توك' : j.mode === 'ig' ? 'من الانستا' : j.url))}</b><small><span class="t">${esc(st)}</span></small>${j.st === 'work' || j.dl ? `<div class="bar"><i style="width:${j.dl ? j.dl : j.pr || 3}%"></i></div>` : ''}</div>${j.st === 'err' ? `<button class="tb" data-retry="${j.id}" aria-label="إعادة"><svg class="ic"><use href="#i-retry"/></svg></button>` : ''}<button class="tb n" data-cancel="${j.id}" aria-label="إلغاء"><svg class="ic"><use href="#i-x"/></svg></button></div>`; }).join('');
 }
 // الحاسبة شغّالة إذا النبض مالها تغيّر خلال آخر دقيقة (نقيس بساعة الموبايل حتى لو ساعة الحاسبة مو مضبوطة)
 let gwSeen = 0, gwKey = '';
@@ -1193,15 +1206,15 @@ async function delTrack(t) { const kids = LIB.filter(x => x.clip && x.clip.p ===
 
 /* ===== إضافة رابط ===== */
 async function addURL(raw) { const u = (raw != null ? raw : $('#url').value).trim(), v = vid(u), L = lid(u), T = ttu(u);
-  if (T) return submitTT(T);
-  if (!v && !L) { toast('هذا مو رابط يوتيوب أو تيك توك', 'bad'); $('#url').focus(); return; }
+  if (T) return submitSM(T);
+  if (!v && !L) { toast('هذا مو رابط يوتيوب أو تيك توك أو انستا', 'bad'); $('#url').focus(); return; }
   if (L && v) { closeAdd(); return sheet('هذا الرابط بي قائمة تشغيل', `<button class="btn ghost" data-ch="v"><svg class="ic"><use href="#i-lib"/></svg>بس هذا المقطع</button><button class="btn ghost" data-ch="l"><svg class="ic"><use href="#i-list"/></svg>القائمة كلها</button>`, (b, close) => { if (!b.dataset.ch) return; close(); b.dataset.ch === 'v' ? submitVid(v) : submitList(L); }); }
   if (L) return submitList(L); submitVid(v); }
 async function submitVid(v) { if (LIB.some(t => t.vid === v && !t.clip && !t.cut)) { closeAdd(); toast('هذا موجود بمكتبتك'); return; } if (JOBS.some(j => vid(j.url) === v && j.ss == null)) { toast('هذا دا يتحضّر'); return; }
   $('#goB').disabled = true; try { await API.add('https://www.youtube.com/watch?v=' + v); $('#url').value = ''; closeAdd(); sfx('ok'); toast(GW && GW.on ? 'انضاف، الحاسبة تبدي بي' : 'انضاف، يبدي أول ما تشتغل الحاسبة', 'ok'); } catch (e) { toast('ما انضاف، جرّب مرة ثانية', 'bad'); } $('#goB').disabled = false; }
-async function submitTT(T) { if (JOBS.some(j => j.mode === 'tt' && j.url === T && j.st !== 'err')) { toast('هذا دا يتحضّر'); return; }
-  $('#goB').disabled = true; try { await API.add({ url: T, mode: 'tt' }); $('#url').value = ''; goLbl(); closeAdd(); sfx('ok'); toast(GW && GW.on ? 'انضاف، الحاسبة تنزّل المقطع' : 'انضاف، ينزل أول ما تشتغل الحاسبة', 'ok'); } catch (e) { toast('ما انضاف، جرّب مرة ثانية', 'bad'); } $('#goB').disabled = false; }
-function goLbl() { const t = !!ttu($('#url').value); $('#goT').textContent = t ? 'نزّل المقطع' : 'حوّله لصوت'; }
+async function submitSM(T) { if (JOBS.some(j => (j.mode === 'tt' || j.mode === 'ig') && j.url === T.u && j.st !== 'err')) { toast('هذا دا يتحضّر'); return; }
+  $('#goB').disabled = true; try { await API.add({ url: T.u, mode: T.m }); $('#url').value = ''; goLbl(); closeAdd(); sfx('ok'); toast(GW && GW.on ? 'انضاف، الحاسبة دا تنزّله' : 'انضاف، ينزل أول ما تشتغل الحاسبة', 'ok'); } catch (e) { toast('ما انضاف، جرّب مرة ثانية', 'bad'); } $('#goB').disabled = false; }
+function goLbl() { const t = !!ttu($('#url').value); $('#goT').textContent = t ? 'نزّله' : 'حوّله لصوت'; }
 $('#url').addEventListener('input', goLbl);
 async function submitList(L) { if (JOBS.some(j => j.mode === 'pl' && lid(j.url) === L)) { toast('هاي القائمة دا تتحضّر'); return; }
   $('#goB').disabled = true; try { await API.add({ url: 'https://www.youtube.com/playlist?list=' + L, mode: 'pl', skip: [...new Set(LIB.filter(t => t.vid && !t.clip && !t.cut).map(t => t.vid))].slice(0, 800) }); $('#url').value = ''; closeAdd(); sfx('ok'); toast('انضافت القائمة، الحاسبة تقراها وتنزّل كل مقاطعها', 'ok'); } catch (e) { toast('ما انضافت، جرّب مرة ثانية', 'bad'); } $('#goB').disabled = false; }
@@ -1400,7 +1413,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go][
 document.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; const t = b.closest('[data-tabs]').dataset.tabs; SUB[t] = b.dataset.tab; RENDER[t](); sfx('tap'); });
 
 /* ===== زر + : إضافة سريعة لكل شي ===== */
-function openQuick() { sfx('tap'); sheet('شنو تضيف؟', `<div class="qk">${[['yt', 'i-yt', 'رابط يوتيوب'], ['tt', 'i-clip', 'مقطع تيك توك'], ['out', 'i-wallet', 'مصروف'], ['in', 'i-plus', 'دخل'], ['task', 'i-ck', 'مهمة'], ['note', 'i-note', 'ملاحظة'], ['voice', 'i-mic', 'تسجيل صوتي'], ['gym', 'i-gym', 'تمرين'], ['trade', 'i-gold', 'صفقة'], ['mt5', 'i-cam', 'صفقات من صورة'], ['car', 'i-car', 'صيانة'], ['debt', 'i-hand', 'دين'], ['file', 'i-up', 'ملف للحاسبة'], ['alert', 'i-bell', 'تنبيه ذهب']].map(([k, ic, n]) => `<button data-qk="${k}"><svg class="ic"><use href="#${ic}"/></svg><span>${n}</span></button>`).join('')}</div>`, (b, close) => { const k = b.dataset.qk; if (!k) return; close();
+function openQuick() { sfx('tap'); sheet('شنو تضيف؟', `<div class="qk">${[['yt', 'i-yt', 'رابط يوتيوب'], ['tt', 'i-reel', 'تيك توك وانستا'], ['out', 'i-wallet', 'مصروف'], ['in', 'i-plus', 'دخل'], ['task', 'i-ck', 'مهمة'], ['note', 'i-note', 'ملاحظة'], ['voice', 'i-mic', 'تسجيل صوتي'], ['gym', 'i-gym', 'تمرين'], ['trade', 'i-gold', 'صفقة'], ['mt5', 'i-cam', 'صفقات من صورة'], ['car', 'i-car', 'صيانة'], ['debt', 'i-hand', 'دين'], ['file', 'i-up', 'ملف للحاسبة'], ['alert', 'i-bell', 'تنبيه ذهب']].map(([k, ic, n]) => `<button data-qk="${k}"><svg class="ic"><use href="#${ic}"/></svg><span>${n}</span></button>`).join('')}</div>`, (b, close) => { const k = b.dataset.qk; if (!k) return; close();
     ({ yt: openAdd, tt: openAdd, out: () => moneySheet(null, 'out'), in: () => moneySheet(null, 'in'), task: () => { go('notes'); SUB.notes = 'tasks'; renderNotes(); setTimeout(() => $('#tkIn') && $('#tkIn').focus(), 100); }, note: () => noteSheet(), voice: () => { go('notes'); SUB.notes = 'voice'; renderNotes(); }, gym: () => { go('gym'); gymStart(); }, trade: () => tradeSheet(), mt5: () => $('#mt5F').click(), car: () => carLogSheet(), debt: () => debtSheet(), file: () => { go('pc'); setTimeout(() => $('#upF') && $('#upF').click(), 100); }, alert: () => alertSheet() })[k](); }); }
 
 /* ===== الحاسبة: تحكم كامل من الموبايل ===== */
@@ -1463,11 +1476,25 @@ async function upFile(f) { if (f.size > 40 * 1048576) return toast(`${f.name} أ
   try { await API.upload(f, p => { UPS[k].p = p; renderPCLive(); }); UPS[k].p = 100; setTimeout(() => { delete UPS[k]; renderPCLive(); }, 4000); } catch (e) { delete UPS[k]; toast('ما انرفع: ' + f.name, 'bad'); } renderPCLive(); }
 async function grabFile(j) { try { const b64 = await API.fetch(j, () => { }); const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     await IDB.put({ id: j.id, name: j.name, mime: j.mime || 'application/octet-stream', size: u.length, blob: new Blob([u], { type: j.mime || 'application/octet-stream' }), at: Date.now() }, 'f'); await API.cancel(j.id); sfx('ok'); toast('وصل من الحاسبة: ' + j.name, 'ok'); renderFiles(); } catch (e) { toast('ما وصل الملف', 'bad'); } }
-async function renderTT() { const TTU = renderTT.u || (renderTT.u = {}); const w = $('#ttW'); if (!w) return; const F = (await IDB.all('f')).filter(f => f.tt).sort((a, b) => b.at - a.at); w.classList.toggle('hide', !F.length); $('#ttN').textContent = F.length || '';
+const smGroups = F => { const G = new Map(); for (const f of F) { const g = f.g || f.id; if (!G.has(g)) G.set(g, []); G.get(g).push(f); } return [...G.values()].map(L => L.sort((a, b) => (a.i || 0) - (b.i || 0))).sort((a, b) => Math.max(...b.map(x => x.at)) - Math.max(...a.map(x => x.at))); };
+async function renderTT() { const TTU = renderTT.u || (renderTT.u = {}); const w = $('#ttW'); if (!w) return; const F = (await IDB.all('f')).filter(f => f.tt), G = smGroups(F); w.classList.toggle('hide', !G.length); $('#ttN').textContent = G.length || '';
   Object.keys(TTU).forEach(k => { if (!F.some(f => f.id === k)) { URL.revokeObjectURL(TTU[k]); delete TTU[k]; } });
-  $('#ttL').innerHTML = F.map(f => { if (!TTU[f.id]) TTU[f.id] = URL.createObjectURL(f.blob); return `<button class="tti" data-fview="${f.id}" aria-label="${esc(f.title || 'مقطع')}"><video src="${TTU[f.id]}#t=0.1" muted playsinline preload="metadata"></video><span dir="auto">${esc(f.title || '')}</span></button>`; }).join(''); }
-async function renderFiles() { const box = $('#pcFiles'); if (!box) return; const F = (await IDB.all('f')).sort((a, b) => b.at - a.at); box.innerHTML = F.length ? `<h5 style="font:700 12.5px Alexandria;color:var(--dim);margin:14px 0 6px">وصلت من الحاسبة</h5>` + F.map(f => `<div class="upr" data-fview="${f.id}"><svg class="ic"><use href="#${f.tt ? 'i-clip' : 'i-file'}"/></svg><div class="jx"><b dir="auto">${esc(f.tt ? f.title || f.name : f.name)}</b><small><span class="num">${mb(f.size)}</span> · ${ago(f.at)}</small></div></div>`).join('') : ''; }
-async function fileView(id) { const f = (await IDB.all('f')).find(x => x.id === id); if (!f) return; const url = URL.createObjectURL(f.blob), img = /^image\//.test(f.mime), vd = /^video\//.test(f.mime);
+  $('#ttL').innerHTML = G.map(L => { const f = L[0]; if (!TTU[f.id]) TTU[f.id] = URL.createObjectURL(f.blob); const im = /^image\//.test(f.mime);
+    return `<button class="tti" data-fview="${f.id}" aria-label="${esc(f.title || 'مقطع')}">${im ? `<img src="${TTU[f.id]}" alt="">` : `<video src="${TTU[f.id]}#t=0.1" muted playsinline preload="metadata"></video>`}${L.length > 1 ? `<b class="ttc"><svg class="ic"><use href="#i-img2"/></svg><span class="num">${L.length}</span></b>` : ''}<i class="tts">${f.src === 'ig' ? 'انستا' : 'تيك توك'}</i><span dir="auto">${esc(f.title || '')}</span></button>`; }).join(''); }
+async function renderFiles() { const box = $('#pcFiles'); if (!box) return; const F = (await IDB.all('f')).filter(f => !f.tt).sort((a, b) => b.at - a.at); box.innerHTML = F.length ? `<h5 style="font:700 12.5px Alexandria;color:var(--dim);margin:14px 0 6px">وصلت من الحاسبة</h5>` + F.map(f => `<div class="upr" data-fview="${f.id}"><svg class="ic"><use href="#${f.tt ? 'i-reel' : 'i-file'}"/></svg><div class="jx"><b dir="auto">${esc(f.tt ? f.title || f.name : f.name)}</b><small><span class="num">${mb(f.size)}</span> · ${ago(f.at)}</small></div></div>`).join('') : ''; }
+async function smView(f0) { const all = await IDB.all('f'), L = all.filter(x => (x.g || x.id) === (f0.g || f0.id)).sort((a, b) => (a.i || 0) - (b.i || 0)), U = L.map(x => URL.createObjectURL(x.blob)), many = L.length > 1;
+  const nv = L.filter(x => /^video/.test(x.mime)).length, ni = L.length - nv;
+  const media = (x, u) => /^image\//.test(x.mime) ? `<img src="${u}" alt="">` : `<video src="${u}" controls playsinline loop></video>`;
+  const d = sheet(f0.src === 'ig' ? 'من الانستا' : 'من التيك توك', `<div class="smcar">${L.map((x, i) => media(x, U[i])).join('')}</div>${many ? `<div class="smcn num" id="smN">1 / ${L.length}</div>` : ''}${f0.title || f0.by ? `<p class="hint" dir="auto" style="margin:0 0 10px">${esc(f0.title || '')}${f0.by ? ` · <span dir="ltr">@${esc(f0.by)}</span>` : ''}</p>` : ''}
+    <button class="btn pri" data-a="all"><svg class="ic"><use href="#i-share"/></svg>${many ? (ni && !nv ? `احفظ الصور كلهن (${L.length})` : `احفظهن كلهن (${L.length})`) : ni ? 'احفظ الصورة بالصور أو انشرها' : 'احفظه بالصور أو انشره'}</button>
+    ${many ? `<button class="btn ghost" data-a="one"><svg class="ic"><use href="#i-down"/></svg><span id="smOne">احفظ هاي بس</span></button>` : ''}<button class="btn ghost del" data-a="del"><svg class="ic"><use href="#i-trash"/></svg>${many ? 'احذفهن' : 'احذفه'}</button>`, async (b, close) => { const a = b.dataset.a; if (!a) return;
+    const files = (a === 'one' ? [L[cur()]] : L).map(x => new File([x.blob], x.name || ('am.' + (/^image/.test(x.mime) ? 'jpg' : 'mp4')), { type: x.mime }));
+    if (a === 'all' || a === 'one') { if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); } catch (x) { } } else files.forEach(f => a2dl(f, f.name)); }
+    if (a === 'del') { if (many && !confirm(`تحذف ${L.length} ملفات؟`)) return; for (const x of L) await IDB.del(x.id, 'f'); close(); U.forEach(u => URL.revokeObjectURL(u)); renderTT(); } });
+  const box = d.querySelector('.smcar'), cur = () => Math.min(L.length - 1, Math.round(Math.abs(box.scrollLeft) / (box.clientWidth || 1)));
+  if (many) box.addEventListener('scroll', () => { const n = d.querySelector('#smN'); if (n) n.textContent = `${cur() + 1} / ${L.length}`; const c = cur(); [...box.children].forEach((el, i) => { if (i !== c && el.pause) el.pause(); }); }, { passive: true });
+}
+async function fileView(id) { const f = (await IDB.all('f')).find(x => x.id === id); if (!f) return; if (f.tt) return smView(f); const url = URL.createObjectURL(f.blob), img = /^image\//.test(f.mime), vd = /^video\//.test(f.mime);
   sheet(f.tt ? 'مقطع تيك توك' : f.name, `${img ? `<img src="${url}" style="width:100%;border-radius:12px;margin-bottom:8px">` : ''}${vd ? `<video src="${url}" controls playsinline loop style="display:block;width:100%;max-height:52vh;background:#000;border-radius:12px;margin-bottom:8px"></video>${f.tt && (f.title || f.by) ? `<p class="hint" dir="auto" style="margin:0 0 10px">${esc(f.title || '')}${f.by ? ` · <span dir="ltr">@${esc(f.by)}</span>` : ''}</p>` : ''}` : ''}<button class="btn ${vd ? 'pri' : 'ghost'}" data-a="share"><svg class="ic"><use href="#i-share"/></svg>${vd ? 'احفظه بالصور أو انشره' : 'احفظه أو دزه'}</button><button class="btn ghost" data-a="dl"><svg class="ic"><use href="#i-down"/></svg>نزّله كملف</button><button class="btn ghost del" data-a="del"><svg class="ic"><use href="#i-trash"/></svg>احذفه</button>`, async (b, close) => { const a = b.dataset.a; if (!a) return;
     if (a === 'share') { const file = new File([f.blob], f.name, { type: f.mime }); if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (x) { } } else a2dl(f.blob, f.name); }
     if (a === 'dl') a2dl(f.blob, f.name); if (a === 'del') { await IDB.del(f.id, 'f'); close(); renderFiles(); renderTT(); } }); }
